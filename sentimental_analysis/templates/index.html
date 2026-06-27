@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>  <!-- Include JS File -->
+</head>
+<body>
+    <div class="container">
+        <h1>Sentiment Analysis</h1>
+        <form id="sentiment-form">
+            <textarea id="review" name="review" rows="5" placeholder="Enter your review here..." required></textarea>
+            <span id="error-message" style="color: red; display: none;">Please enter a valid review!</span>
+            <button type="submit">Analyze Sentiment</button>
+        </form>
+        <div id="result-container" style="display: none;">
+            <h2>Sentiment Analysis Result</h2>
+            <div id="result"></div>
+            <button id="new-analysis">Analyze Another Review</button>
+        </div>
+    </div>
+</body>
+</html>
