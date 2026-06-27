@@ -1,0 +1,2 @@
+[console_scripts]
+aizenx = aizenx.cli:main
