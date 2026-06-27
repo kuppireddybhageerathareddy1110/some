@@ -1,0 +1,50 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.pytest_cache
+.coverage
+.env
+.venv
+venv/
+env/
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+.npm
+
+# Flutter
+flutter-app/build/
+.dart_tool/
+
+# Project specific
+.git/
+*.log
+.github/
+docs/
+
+# Build artifacts
+build/
+dist/
+*.o
+*.a
+*.so
+
+# OS
+Thumbs.db
+.DS_Store

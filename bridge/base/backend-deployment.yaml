@@ -1,0 +1,54 @@
+#! backend-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: backend
+    namespace: newoneheart
+    labels:
+        com.docker.compose.project: newoneheart
+        com.docker.compose.service: backend
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            com.docker.compose.project: newoneheart
+            com.docker.compose.service: backend
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                com.docker.compose.project: newoneheart
+                com.docker.compose.service: backend
+                com.docker.compose.network.cardioai-network: "true"
+        spec:
+            restartPolicy: unless-stopped
+            containers:
+                - name: cardioai-backend
+                  image: newoneheart-backend
+                  imagePullPolicy: IfNotPresent
+                  env:
+                    - name: LOG_LEVEL
+                      value: "INFO"
+                    - name: PYTHONUNBUFFERED
+                      value: "1"
+                  livenessProbe:
+                    exec:
+                        command: ['curl -f http://localhost:8002/docs']
+                    periodSeconds: 30
+                    initialDelaySeconds: 5
+                    timeoutSeconds: 10
+                    failureThreshold: 3
+                  ports:
+                    - name: backend-8002
+                      containerPort: 8002
+                  volumeMounts:
+                    - name: app-outputs
+                      mountPath: /app/outputs
+                      readOnly: true
+            volumes:
+                - name: app-outputs
+                  hostPath:
+                    path: C:\Users\k bhageeratha reddy\Downloads\Code\Projects\newoneheart\outputs
+                  readOnly: true
