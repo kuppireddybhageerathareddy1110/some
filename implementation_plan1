@@ -1,0 +1,143 @@
+# Login Page + Admin Portal with CockroachDB
+
+Add a full authentication system to the La Miche Next.js bakery app with two roles — **User** and **Admin** — backed by a CockroachDB PostgreSQL-compatible database.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **CockroachDB Setup**: You'll need a free CockroachDB Serverless cluster (cloud.cockroachlabs.com). After approving this plan, I'll need you to create a cluster and paste the connection string so I can seed the database. Alternatively, I can set it all up with a `.env.local` placeholder and walk you through connecting.
+
+> [!WARNING]
+> **No NextAuth**: This project doesn't have NextAuth installed yet. I'll use **NextAuth.js v4** (the stable version that works with Next.js 14 App Router) with a **Credentials provider** so login works with email/password against CockroachDB.
+
+---
+
+## Open Questions
+
+None — plan is clear. I'll provide hardcoded test credentials in code and the `.env.local` template.
+
+---
+
+## Test Credentials
+
+| Role  | Email                    | Password      |
+|-------|--------------------------|---------------|
+| Admin | `admin@lamiche.com`      | `Admin@1234`  |
+| User  | `user@lamiche.com`       | `User@1234`   |
+
+---
+
+## Proposed Changes
+
+### 1. Dependencies
+
+Install via npm:
+- `next-auth` — authentication (session, JWT, Credentials provider)
+- `pg` / `@types/pg` — PostgreSQL driver for CockroachDB
+- `bcryptjs` / `@types/bcryptjs` — password hashing
+- `@auth/pg-adapter` or manual DB queries (manual, simpler for this scope)
+
+---
+
+### 2. Database (CockroachDB)
+
+#### [NEW] `app/lib/db.ts`
+PostgreSQL client setup using the `pg` package connecting to CockroachDB via the provided connection string.
+
+#### [NEW] `app/lib/schema.sql`
+SQL schema file with `users` table:
+```sql
+CREATE TABLE IF NOT EXISTS users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'user', -- 'user' | 'admin'
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+#### [NEW] `scripts/seed.ts`
+Seed script to insert the two test users with hashed passwords.
+
+---
+
+### 3. Auth (NextAuth)
+
+#### [NEW] `app/api/auth/[...nextauth]/route.ts`
+NextAuth API route with:
+- `CredentialsProvider` — validates email/password against CockroachDB
+- `jwt` and `session` callbacks — embed `role` in the JWT/session
+- `pages.signIn` pointing to `/login`
+
+#### [NEW] `app/lib/auth.ts`
+Shared NextAuth config (options object) to be reused in middleware and API routes.
+
+---
+
+### 4. Pages
+
+#### [NEW] `app/login/page.tsx`
+Stunning branded login page with:
+- La Miche logo / brand header
+- Email + Password form using NextAuth `signIn()`
+- Error state (wrong credentials)
+- Redirect: admins → `/admin`, users → `/` (homepage)
+- Link to "Back to store"
+
+#### [NEW] `app/(admin)/admin/page.tsx`
+Admin dashboard with:
+- Stats cards: Total Orders, Products, Revenue, Users
+- Products management table (list from `data.ts` with edit/delete placeholders)
+- Recent orders table (mock data)
+- Sidebar navigation: Dashboard, Products, Orders, Users, Settings
+- Logout button
+
+#### [NEW] `app/(admin)/admin/layout.tsx`
+Admin layout with sidebar, auth guard (redirect to login if not admin).
+
+---
+
+### 5. Middleware & Route Protection
+
+#### [NEW] `middleware.ts` (root of project)
+Protect `/admin/*` routes — redirect to `/login` if not authenticated or not admin role.
+Redirect `/login` to `/` if already authenticated.
+
+---
+
+### 6. Navbar Update
+
+#### [MODIFY] `app/components/Navbar.tsx`
+Add a "Login" / user avatar button on the navbar that:
+- Shows "Sign In" when logged out → links to `/login`
+- Shows user name + "Sign Out" dropdown when logged in
+- Shows "Admin Panel" link if user is admin
+
+---
+
+### 7. Environment
+
+#### [NEW] `.env.local` (template)
+```
+NEXTAUTH_SECRET=your-secret-here
+NEXTAUTH_URL=http://localhost:3000
+DATABASE_URL=postgresql://user:pass@your-cluster.cockroachlabs.com:26257/lamiche?sslmode=require
+```
+
+---
+
+## Verification Plan
+
+### Automated
+- Run seed script: `npx ts-node scripts/seed.ts`
+- `npm run build` — ensure no type errors
+
+### Browser Testing
+- Visit `/login` — styled login form visible
+- Login as `user@lamiche.com` → redirects to `/` homepage
+- Login as `admin@lamiche.com` → redirects to `/admin` dashboard
+- Direct visit `/admin` without login → redirects to `/login`
+- Logout → session cleared, redirected to `/login`
