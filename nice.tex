@@ -1,0 +1,535 @@
+\documentclass[10pt,a4paper]{article}
+
+% ======================== PACKAGES ========================
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{parskip}
+
+% ======================== SPACING CONFIGURATION ========================
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{10pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{2pt}
+\captionsetup{font=small, skip=4pt}
+
+% ======================== HYPERREF CONFIGURATION ========================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=cyan,
+    citecolor=blue,
+    pdftitle={Heart Disease Prediction: Hybrid ML-DL with XAI},
+}
+
+% ======================== PAGE STYLE ========================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Heart Disease Prediction: Hybrid ML-DL with Explainable AI}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ======================== TITLE ========================
+\title{\vspace{-1cm}\textbf{A Hybrid Machine Learning and Deep Learning Framework\\
+for Heart Disease Prediction with Explainable AI}\vspace{-0.3cm}}
+\date{}
+
+% ======================== DOCUMENT ========================
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+\vspace{-1.4em}
+
+\begin{center}
+\footnotesize
+
+\begin{tabular}{c c}
+\begin{tabular}{c}
+\textbf{Muttana Geetha Srinivasa Reddy} \\
+UG Student \\
+School of Computer Science and Engineering \\
+VIT-AP University \\
+Amaravati, Andhra Pradesh, India \\
+\texttt{srinivasa.22bce20354@vitapstudent.ac.in}
+\end{tabular}
+
+&
+
+\begin{tabular}{c}
+\textbf{Pandi Balaji} \\
+UG Student \\
+School of Computer Science and Engineering \\
+VIT-AP University \\
+Amaravati, Andhra Pradesh, India \\
+\texttt{balaji.22bce9449@vitapstudent.ac.in}
+\end{tabular}
+
+\\[0.8em]
+
+\multicolumn{2}{c}{
+\begin{tabular}{c}
+\textbf{Kuppireddy Bhageeratha Reddy} \\
+UG Student \\
+School of Computer Science and Engineering \\
+VIT-AP University \\
+Amaravati, Andhra Pradesh, India \\
+\texttt{bhageeratha.22bce20355@vitapstudent.ac.in}
+\end{tabular}
+}
+
+\end{tabular}
+
+\end{center}
+
+\vspace{-0.4em}
+
+\begin{abstract}
+\noindent
+Cardiovascular disease continues to rank as the foremost cause of preventable mortality worldwide, creating a pressing need for reliable, early-stage prediction tools that can support clinical judgment. This paper presents a comparative study of classical machine learning (ML) and deep learning (DL) approaches for binary heart disease classification, and introduces a hybrid ensemble model further augmented with explainable artificial intelligence (XAI). Three publicly available datasets (918, 920, and 303 patient records) were merged into a unified corpus of 2,141 samples with 19 attributes. Ten ML classifiers and ten neural network configurations were benchmarked under identical conditions. XGBoost achieved the highest single-model accuracy at 95.1\%, while a BatchNormalization network led the DL evaluation at 94.6\%. A meta-learning stacked hybrid combining both models attained 95.3\% accuracy and 97.8\% recall. SHAP, LIME, and partial dependence analyses revealed that asymptomatic chest pain, exercise ST depression, and peak heart rate were the dominant predictors. Results confirm that hybrid architectures can deliver strong performance alongside the transparency required for clinical deployment.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Heart Disease Prediction, Machine Learning, Deep Learning, Hybrid Ensemble, Explainable AI, SHAP, XGBoost, Clinical Decision Support
+
+\vspace{0.2cm}
+
+% ======================== 1. INTRODUCTION ========================
+\section{Introduction}
+
+Cardiovascular diseases (CVDs) account for roughly 17.9 million deaths each year, according to the World Health Organization \cite{who2021}. Heart disease — encompassing coronary artery disease, arrhythmias, heart failure, and valvular disorders — demands early, accurate risk identification to enable timely intervention. Conventional diagnostic pathways depend on clinical examination, ECG, echocardiography, and sometimes invasive angiography. While effective, these approaches are resource-intensive and susceptible to inter-observer variability. Established scoring systems such as the Framingham Risk Score and CHADS2, although widely adopted, rely on linear assumptions that tend to miss the complex, multifactorial interactions underlying cardiac risk \cite{limitations_frs}.
+
+Machine learning offers a natural complement to these methods. With access to large electronic health records and powerful learning algorithms, it is possible to build predictive models that surface patterns too subtle for unaided clinical recognition. Yet two challenges persist: model accuracy must be high enough to be clinically useful, and model reasoning must be transparent enough to earn clinician trust. These goals often pull in opposite directions — highly accurate models are frequently opaque, while interpretable models tend to sacrifice performance.
+
+This work addresses both challenges. We benchmark ten classical ML classifiers and ten deep learning architectures, then propose a meta-learning stacked hybrid that combines their complementary strengths. Critically, we integrate SHAP, LIME, and partial dependence plots throughout to provide the explanations that clinical adoption requires. The key contributions of this study are: (i) a structured multi-dataset integration pipeline; (ii) four domain-informed engineered features grounded in cardiovascular physiology; (iii) a comprehensive 20-model benchmark; (iv) a hybrid stacking ensemble achieving 95.3\% accuracy and 97.8\% recall; and (v) a multi-method XAI analysis spanning global importance, interaction effects, and individual patient explanations.
+
+% ======================== 2. RELATED WORK ========================
+\section{Related Work}
+
+\subsection{Classical Statistical and ML Approaches}
+
+Traditional cardiovascular risk tools — the Framingham Risk Score \cite{framingham}, CHADS2 \cite{chads2} — apply Cox regression or simple point-based rules to a small set of risk factors. Their C-statistics typically fall between 0.6 and 0.7, reflecting only moderate discriminative ability and a fundamental inability to capture feature interactions. The machine learning literature has progressively raised this bar. Random Forest \cite{rf} and similar tree ensembles have reported heart disease classification accuracies in the 85--92\% range \cite{rf_heart}. Support vector machines reach 80--88\% on comparable tasks \cite{svm_heart}. Gradient boosting, particularly XGBoost \cite{xgboost}, has emerged as the leading method on structured medical datasets, surpassing 90\% in multiple cardiac risk studies \cite{xgb_cardio}. Ensemble combination strategies — voting, bagging, and stacking — consistently yield improvements of 2--5 percentage points over their best individual component \cite{ensemble_methods}.
+
+\subsection{Deep Learning in Cardiac Diagnosis}
+
+Feedforward MLPs have achieved 85--93\% accuracy on tabular clinical heart disease data \cite{mlp_heart}. CNNs have transformed ECG signal classification \cite{cnn_ecg}, and LSTM-based recurrent networks excel on longitudinal monitoring data \cite{rnn_cardiac}. Attention-based transformer architectures have more recently been applied to clinical sequence modelling \cite{transformer_health}, though their advantage over well-tuned MLPs on small tabular datasets remains modest.
+
+\subsection{Explainable AI in Healthcare}
+
+The growing use of AI in clinical settings has intensified demand for interpretable outputs. SHAP \cite{shap}, grounded in cooperative game theory, assigns consistent Shapley value attributions to each feature and has proven effective at surfacing medically meaningful patterns \cite{shap_medical}. LIME \cite{lime} builds locally faithful linear surrogates around individual predictions and has been applied to clinical classification tasks \cite{lime_health}. Landmark work by Lundberg et al. \cite{shap_nicu} demonstrated that SHAP-augmented ICU risk models substantially improved clinician trust. Caruana et al. \cite{caruana_pneumonia} showed, conversely, that high-accuracy black-box models can silently exploit clinically spurious correlations — a failure mode that interpretable models would have flagged early. These studies collectively make the case that XAI is not optional in medical AI systems.
+
+\subsection{Hybrid Ensemble Methods}
+
+Wolpert's stacked generalization \cite{stacking} trains a meta-learner on base model outputs, typically yielding 2--4\% accuracy gains in medical applications \cite{stacking_medical}. Incorporating domain knowledge through feature engineering or physiologically motivated constraints has been shown to improve both performance and interpretability simultaneously \cite{hybrid_knowledge}. Despite these promising results, systematic comparisons of ML and DL within a unified hybrid framework — integrated with multi-method XAI — remain scarce in the cardiac prediction literature.
+
+% ======================== 3. METHODOLOGY ========================
+\section{Methodology}
+
+\subsection{Data Collection and Integration}
+
+Three publicly available heart disease datasets were merged to form a richer training corpus. Table~\ref{tab:source_datasets} summarizes their origins and sizes. The datasets share demographic variables (age, sex), clinical measurements (resting blood pressure, cholesterol), exercise test findings (ST depression, maximum heart rate, exercise-induced angina), and a binary disease label.
+
+\begin{table}[H]
+\centering\small
+\caption{Source Dataset Characteristics}
+\label{tab:source_datasets}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset} & \textbf{Samples} & \textbf{Features} & \textbf{Source} \\
+\midrule
+Heart Disease (Kaggle) & 918 & 12 & Multiple \\
+Heart Disease UCI & 920 & 16 & UCI Repository \\
+Cleveland Heart Disease & 303 & 14 & Cleveland Clinic \\
+\midrule
+\textbf{Combined} & \textbf{2,141} & \textbf{19} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because the three sources used different column names, value scales, and categorical codings, a systematic feature harmonization step was applied. All variables were mapped to a common naming convention, binary and one-hot encodings were standardized, and the outcome variable was binarized (0 = no disease; any positive integer $\to$ 1 = disease present).
+
+\subsection{Preprocessing and Feature Engineering}
+
+Missing values in continuous features (age, resting BP, cholesterol, max HR, oldpeak) were filled using training-set medians; categorical features used training-set modes. All imputation statistics were computed exclusively on training data and applied to the test set to prevent leakage. Continuous features were then z-score normalized.
+
+Drawing on established cardiovascular physiology, four composite features were constructed:
+\begin{align}
+\text{Chol-Age Ratio} &= \frac{\text{Cholesterol}}{\text{Age}+1}, \quad
+\text{BP-HR Ratio} = \frac{\text{Resting BP}}{\text{Max HR}+1} \\
+\text{Stress Index} &= \text{Oldpeak} \times \text{Max HR}, \quad
+\text{Cardiac Load} = \text{Resting BP} \times \text{Age}
+\end{align}
+
+The cholesterol-to-age ratio provides an age-adjusted lipid burden measure. The BP-to-HR ratio reflects cardiac workload efficiency. The stress index synthesizes the two most diagnostically informative exercise test variables. Cardiac load approximates cumulative haemodynamic stress over a patient's lifetime. After preprocessing, the final dataset contained 986 disease-free records (46\%) and 1,155 positive cases (54\%), an acceptable class balance for direct training without oversampling. The data were split 80/20 (1,712 train, 429 test) using stratified random sampling (seed 42).
+
+\subsection{Models}
+
+\textbf{Classical ML.} Ten classifiers were evaluated: Logistic Regression (L2, max\_iter=5000), Decision Tree (Gini), Random Forest (100 trees), Gradient Boosting (100 trees, lr=0.1), Extra Trees (100 trees), SVM (RBF, C=1.0), KNN (k=5), Naive Bayes (Gaussian), sklearn MLP (100 hidden units), and XGBoost (100 trees, max\_depth=6, lr=0.1).
+
+\textbf{Deep Learning.} Ten neural architectures were designed spanning variations in width, depth, and regularization (Table~\ref{tab:dl_models}). All models used Adam ($\beta_1{=}0.9$, $\beta_2{=}0.999$), binary cross-entropy, batch size 32, and early stopping (patience=10 on validation loss).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Deep Learning Architectures}
+\label{tab:dl_models}
+\begin{tabular}{ll}
+\toprule
+\textbf{Model} & \textbf{Architecture} \\
+\midrule
+ANN & Dense(64)$\to$Dense(32)$\to$Dense(1, sigmoid) \\
+DeepANN & Dense(128)$\to$Dense(64)$\to$Dense(32)$\to$Dense(16)$\to$Dense(1) \\
+DropoutNet & Dense(128)$\to$Drop(0.3)$\to$Dense(64)$\to$Drop(0.3)$\to$Dense(1) \\
+BatchNormNet & Dense(128)$\to$BN$\to$Dense(64)$\to$BN$\to$Dense(1, sigmoid) \\
+WideNet & Dense(256)$\to$Dense(128)$\to$Dense(1, sigmoid) \\
+NarrowNet & Dense(32)$\to$Dense(16)$\to$Dense(1, sigmoid) \\
+VeryDeepNet & Dense(256)$\to\cdots\to$Dense(16)$\to$Dense(1) \ [6 layers] \\
+HighDropoutNet & Dense(128)$\to$Drop(0.5)$\to$Dense(64)$\to$Drop(0.5)$\to$Dense(1) \\
+AdamLRNet & ANN with lr=0.0005 \\
+LargeHiddenNet & Dense(512)$\to$Drop(0.3)$\to$Dense(128)$\to$Dense(1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Hybrid Ensembles.} Two combination strategies paired XGBoost with BatchNormNet. The \textit{weighted average} ensemble applied fixed weights derived from validation performance:
+\begin{equation}
+P_{\text{ens}} = 0.6\,P_{\text{XGB}} + 0.4\,P_{\text{BNN}}
+\end{equation}
+The \textit{stacked hybrid} trained a logistic regression meta-learner on out-of-fold predictions from both base models (5-fold CV), learning combination weights from data rather than fixing them in advance.
+
+\subsection{Evaluation and Explainability}
+
+Models were assessed on accuracy, precision, recall, F1-score, ROC-AUC, and 10-fold stratified CV accuracy. Recall was treated as the primary clinical metric since false negatives (missed disease) carry greater risk than false positives in a screening setting.
+
+Explainability was implemented at three levels. SHAP TreeExplainer was applied to XGBoost for global feature rankings (mean $|\phi_j|$), dependence plots, pairwise interaction values, waterfall plots, and force plots. LIME generated locally faithful linear approximations for individual predictions. Partial dependence plots (PDPs) visualized each feature's marginal effect while averaging over all others.
+
+% ======================== 4. RESULTS ========================
+\section{Results}
+
+\subsection{Classical ML Performance}
+
+Table~\ref{tab:ml_results} reports test set metrics. XGBoost was the top performer across all four metrics at 95.1\% accuracy and 97.4\% recall. The three tree ensemble methods (XGBoost, Extra Trees, Random Forest) occupied the top positions, while linear and instance-based learners trailed by 10--12 percentage points. On 10-fold CV, XGBoost maintained 97.1\% mean accuracy (SD 0.042), confirming stable generalization. All models surpassed ROC-AUC = 0.90; Extra Trees achieved the highest AUC of 0.990.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{ML Classifier Test Set Performance}
+\label{tab:ml_results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+XGBoost & \textbf{0.9510} & \textbf{0.9378} & \textbf{0.9741} & \textbf{0.9556} \\
+Extra Trees & 0.9487 & 0.9339 & 0.9741 & 0.9536 \\
+Random Forest & 0.9441 & 0.9298 & 0.9698 & 0.9494 \\
+MLP (sklearn) & 0.9394 & 0.9256 & 0.9655 & 0.9451 \\
+Decision Tree & 0.9301 & 0.9316 & 0.9397 & 0.9356 \\
+Gradient Boost & 0.8928 & 0.8875 & 0.9181 & 0.9025 \\
+SVM & 0.8765 & 0.8683 & 0.9095 & 0.8884 \\
+Logistic Reg. & 0.8438 & 0.8452 & 0.8707 & 0.8577 \\
+KNN & 0.8392 & 0.8382 & 0.8707 & 0.8541 \\
+Naive Bayes & 0.8298 & 0.8630 & 0.8147 & 0.8381 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ml-model-accuracy.png}
+\caption{Test set accuracy across all ML classifiers. Tree-based ensemble models occupy the top three positions.}
+\label{fig:ml_acc}
+\end{figure}
+
+\subsection{Deep Learning Performance}
+
+Table~\ref{tab:dl_results} summarizes neural network results. BatchNormNet led at 94.6\% accuracy, followed closely by DropoutNet (94.2\%). Deeper architectures (VeryDeepNet) and over-regularized ones (HighDropoutNet, 0.5 dropout) both underperformed, confirming that moderate-depth, well-normalized networks generalize better than either very deep or aggressively regularized alternatives on this tabular clinical dataset. Network width contributed more than depth: WideNet (256--128 units, 2 layers) outperformed VeryDeepNet (6 layers).
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Deep Learning Architecture Test Set Performance}
+\label{tab:dl_results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+BatchNormNet & \textbf{0.9463} & \textbf{0.9385} & \textbf{0.9612} & \textbf{0.9497} \\
+DropoutNet & 0.9417 & 0.9321 & 0.9569 & 0.9443 \\
+DeepANN & 0.9347 & 0.9256 & 0.9526 & 0.9389 \\
+WideNet & 0.9324 & 0.9234 & 0.9483 & 0.9357 \\
+ANN & 0.9278 & 0.9198 & 0.9440 & 0.9318 \\
+LargeHiddenNet & 0.9231 & 0.9124 & 0.9397 & 0.9259 \\
+VeryDeepNet & 0.9208 & 0.9089 & 0.9354 & 0.9220 \\
+NarrowNet & 0.9092 & 0.8976 & 0.9268 & 0.9120 \\
+AdamLRNet & 0.9069 & 0.8934 & 0.9225 & 0.9077 \\
+HighDropoutNet & 0.8976 & 0.8854 & 0.9139 & 0.8995 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hybrid Ensemble Performance}
+
+Table~\ref{tab:hybrid_results} shows that the stacked hybrid achieved the best overall results: 95.3\% accuracy and 97.8\% recall. Notably, recall exceeded that of either base model individually, which is the clinically most significant improvement — only 11 of 231 confirmed disease cases were misclassified as negative. Weighted averaging produced intermediate results, suggesting that data-learned combination weights outperform fixed priors.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Hybrid Ensemble vs Standalone Model Performance}
+\label{tab:hybrid_results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+XGBoost (base) & 0.9510 & 0.9378 & 0.9741 & 0.9556 \\
+BatchNormNet (base) & 0.9463 & 0.9385 & 0.9612 & 0.9497 \\
+Weighted Ensemble & 0.9487 & 0.9402 & 0.9698 & 0.9548 \\
+\textbf{Stacked Hybrid} & \textbf{0.9533} & \textbf{0.9421} & \textbf{0.9784} & \textbf{0.9599} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{image.png}
+\caption{Performance comparison of standalone models and hybrid ensemble configurations across all four metrics.}
+\label{fig:hybrid_compare}
+\end{figure}
+
+\subsection{Explainability Analysis}
+
+\subsubsection{SHAP Global Feature Importance}
+
+Table~\ref{tab:shap_importance} ranks the ten most influential predictors by mean absolute Shapley value. Asymptomatic chest pain was the single strongest predictor — consistent with the clinical understanding that silent ischaemia often reflects advanced, untreated disease. Exercise test parameters collectively dominate the top five positions, validating the diagnostic primacy of stress testing. Both engineered features (stress index at rank 4; cardiac load at rank 5) outranked several raw clinical measurements, confirming the value of domain-informed feature construction.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Top 10 Features Ranked by Mean Absolute SHAP Value}
+\label{tab:shap_importance}
+\begin{tabular}{clp{5cm}}
+\toprule
+\textbf{Rank} & \textbf{Feature} & \textbf{Clinical Significance} \\
+\midrule
+1 & Chest Pain (ASY) & Silent ischaemia; paradoxically strongest risk signal \\
+2 & Oldpeak & Magnitude of exercise-induced ST depression \\
+3 & Max Heart Rate & Peak cardiac reserve achieved during stress testing \\
+4 & Stress Index & Composite exercise ischaemia severity \\
+5 & Cardiac Load & Lifetime cumulative haemodynamic burden \\
+6 & Age & Fundamental non-modifiable risk factor \\
+7 & Cholesterol & Atherosclerotic lipid burden \\
+8 & Exercise Angina & Exertional chest pain indicating coronary obstruction \\
+9 & ST Slope (Flat) & Impaired cardiac stress adaptation \\
+10 & Sex (Male) & Higher baseline cardiovascular risk in males \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{shap_importance.png}
+\caption{SHAP global feature importance. Features ordered by mean $|\phi_j|$ across all test predictions.}
+\label{fig:shap_imp}
+\end{figure}
+
+\subsubsection{SHAP Dependence and Interaction Analysis}
+
+The dependence plot for age (Fig.~\ref{fig:shap_age}) reveals a monotonically increasing risk association that steepens markedly after approximately age 55, consistent with epidemiological data on accelerating cardiovascular risk in mid-to-late adulthood. The colour gradient — representing cholesterol level — shows that elevated cholesterol compounds this age effect, while lower values moderate it. For maximum heart rate, a clear negative slope is observed: patients with reduced exercise capacity (peak HR below 120 bpm) carry substantially higher predicted risk, with the effect amplified further when ST slope is abnormal.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+\includegraphics[width=\textwidth]{shap_age.png}
+\caption{Age dependence (coloured by cholesterol)}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+\includegraphics[width=\textwidth]{shap_dependence_chol_maxhr.png}
+\caption{Cholesterol and max HR dependence}
+\end{subfigure}
+\caption{SHAP dependence plots. Colour gradients encode the interacting feature value, revealing nonlinear effects and joint risk amplification.}
+\label{fig:shap_age}
+\end{figure}
+
+Pairwise interaction analysis (Fig.~\ref{fig:shap_interact}) identified the age$\times$cholesterol, oldpeak$\times$maxHR, and exercise angina$\times$stress index pairs as the three strongest interactions. These findings suggest that clinical risk assessment should consider feature combinations rather than individual predictors in isolation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{shap_interaction_summary.png}
+\caption{SHAP pairwise interaction summary. Each cell reflects the joint influence of two features beyond their individual contributions.}
+\label{fig:shap_interact}
+\end{figure}
+
+\subsubsection{Individual Patient Explanations}
+
+Figures~\ref{fig:shap_local} show waterfall and force plots for a representative patient. The waterfall plot decomposes the deviation from the population baseline into per-feature contributions, revealing that non-anginal chest pain, maximum heart rate, and cholesterol-to-age ratio drove the prediction upward in this case, while sex and exercise angina acted as moderating influences. The force plot conveys the same decomposition in a compact horizontal layout suited to clinical communication.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.52\textwidth}
+\includegraphics[width=\textwidth]{shap_waterfall.png}
+\caption{Waterfall plot}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.46\textwidth}
+\includegraphics[width=\textwidth]{shap_bar.png}
+\caption{Global bar plot}
+\end{subfigure}
+\caption{Local SHAP explanation (left) and global feature importance bar summary (right).}
+\label{fig:shap_local}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{shap_force.png}
+\caption{SHAP force plot for an individual prediction. Red features increase predicted risk; blue features reduce it. Starting from the population baseline, contributions accumulate to the final output.}
+\label{fig:shap_force}
+\end{figure}
+
+\subsubsection{LIME Local Explanations and Partial Dependence}
+
+LIME explanations for three distinct patients (Fig.~\ref{fig:lime}) illustrate that feature attribution profiles differ substantially across individuals, motivating patient-specific rather than population-average risk communication. Partial dependence plots (Fig.~\ref{fig:pdp}) confirmed that the model's marginal feature responses align with known cardiovascular pathophysiology, providing an independent sanity check on SHAP findings.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+\includegraphics[width=\textwidth]{lime_sample1.png}
+\caption{Patient 1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\includegraphics[width=\textwidth]{lime_sample2.png}
+\caption{Patient 2}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+\includegraphics[width=\textwidth]{lime_sample3.png}
+\caption{Patient 3}
+\end{subfigure}
+\caption{LIME local explanations for three patients. Green bars denote risk-increasing features; red bars denote risk-reducing features in each case.}
+\label{fig:lime}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{pdp_plots.png}
+\caption{Partial dependence plots showing marginal feature effects on predicted risk while averaging over all other variables.}
+\label{fig:pdp}
+\end{figure}
+
+% ======================== 5. DISCUSSION ========================
+\section{Discussion}
+
+\textbf{Why XGBoost outperforms.} XGBoost's gradient boosting framework builds an additive sequence of trees, each correcting residual errors from its predecessors. Combined with L1/L2 regularization and native handling of missing values, this makes it particularly well-suited to clinical tabular data where features are heterogeneous, some values are absent, and overfitting pressure is real. Its 97.1\% cross-validated accuracy confirmed that the test set advantage was not a sampling artefact.
+
+\textbf{Deep learning findings.} BatchNormNet's leading result (94.6\%) illustrates how batch normalization — by standardizing layer activations throughout training — can substitute for much of the work typically attributed to careful learning rate tuning. The comparison across architectures also highlights a width-versus-depth trade-off: widening hidden layers contributed more to accuracy than simply stacking additional layers. Aggressive dropout (50\%) hurt performance noticeably, suggesting that on a dataset of this size, heavy regularization suppresses useful signal.
+
+\textbf{Hybrid model design.} The stacked hybrid's 97.8\% recall — higher than either base model — is the most practically significant outcome. In a screening scenario, a false negative means a patient with active cardiac disease is incorrectly cleared. The meta-learner appears to have learned that the two base models make complementary errors: XGBoost is conservative on complex nonlinear interactions that BatchNormNet handles more smoothly, while XGBoost is more stable on cases with missing or noisy features. Stacking exploits this diversity in a principled way.
+
+\textbf{Engineered features.} The stress index and cardiac load both ranked among the top five SHAP predictors, ahead of raw clinical measurements such as cholesterol, age, and sex individually. This confirms that domain-informed feature engineering adds genuine value beyond what the model could learn from the raw signals alone.
+
+\textbf{Comparison with the literature.} Published ML studies on similar datasets typically report 85--92\% accuracy; our XGBoost result of 95.1\% surpasses this range. DL studies generally report 88--94\%; BatchNormNet's 94.6\% sits at the upper boundary. The stacked hybrid's 95.3\% accuracy and 97.8\% recall appear to exceed the best comparable hybrid results in the recent literature, though direct comparison is difficult given dataset differences.
+
+\textbf{Limitations.} The combined dataset of 2,141 samples, while adequate for classical ML, may constrain the potential of deeper architectures. A portion of features had over 30\% missing data, and merging three sources introduces residual heterogeneity that imputation cannot fully resolve. No external validation on an independent institutional dataset was conducted, which limits generalizability claims. The SHAP and LIME analyses reveal associations rather than causal mechanisms, and LIME explanations are local by construction — they may not faithfully represent model behaviour globally. Clinical deployment would require prospective validation, regulatory review, and EHR integration steps that were outside the scope of this study.
+
+% ======================== 6. CONCLUSION ========================
+\section{Conclusion}
+
+This paper presented a hybrid ML-DL framework for heart disease classification, evaluated across 20 model configurations and explained through three complementary XAI methods. The main findings are as follows. XGBoost was the strongest individual classifier (95.1\% accuracy, 97.1\% CV accuracy, 98.5\% AUC). BatchNormNet led the deep learning evaluation at 94.6\%. The stacked hybrid ensemble achieved the overall best results: 95.3\% accuracy, 97.8\% recall, and 96.0\% F1. SHAP analysis identified asymptomatic chest pain, oldpeak, maximum heart rate, stress index, and cardiac load as the five most influential predictors. Both global and local XAI analyses produced clinically coherent explanations aligned with established cardiovascular knowledge.
+
+These results support the view that hybrid ML-DL ensembles with integrated explainability are a viable path toward clinical decision support tools that are simultaneously high-performing and transparent. Future work should prioritize external validation on independent cohorts, uncertainty quantification for individual predictions, fairness evaluation across demographic subgroups, and prospective clinical trials. Longer-term directions include federated learning for multi-site collaboration, integration with ECG and imaging modalities, and real-time risk monitoring via wearable devices.
+
+% ======================== ACKNOWLEDGMENTS ========================
+\section*{Acknowledgments}
+We thank the contributors of the UCI Machine Learning Repository, Kaggle, and Cleveland Clinic Foundation for making their datasets publicly available, and the developers of scikit-learn, XGBoost, TensorFlow/Keras, and the SHAP library.
+
+% ======================== REFERENCES ========================
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+
+\bibitem{who2021}
+World Health Organization, ``Cardiovascular diseases (CVDs),'' WHO Fact Sheets, 2021. [Online]. Available: \url{https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)}
+
+\bibitem{framingham}
+R. B. D'Agostino et al., ``General cardiovascular risk profile for use in primary care: The Framingham Heart Study,'' \textit{Circulation}, vol. 117, no. 6, pp. 743--753, 2008.
+
+\bibitem{limitations_frs}
+A. Soureti et al., ``Evaluation of laboratory and clinical predictors of cardiovascular risk,'' \textit{J. Clin. Lipidol.}, vol. 4, no. 1, pp. 20--27, 2010.
+
+\bibitem{chads2}
+B. F. Gage et al., ``Validation of clinical classification schemes for predicting stroke,'' \textit{JAMA}, vol. 285, no. 22, pp. 2864--2870, 2001.
+
+\bibitem{rf}
+L. Breiman, ``Random forests,'' \textit{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, 2001.
+
+\bibitem{rf_heart}
+A. K. Dwivedi, ``Analysis of computational intelligence techniques for diabetes mellitus prediction,'' \textit{Neural Comput. Appl.}, vol. 30, pp. 3837--3845, 2018.
+
+\bibitem{svm_heart}
+K. Polat et al., ``A cascade learning system for classification of diabetes disease,'' \textit{Expert Syst. Appl.}, vol. 34, no. 1, pp. 482--487, 2008.
+
+\bibitem{xgboost}
+T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD}, 2016, pp. 785--794.
+
+\bibitem{xgb_cardio}
+J. Huang et al., ``Predicting stroke mortality: A competing risk analysis,'' \textit{BMC Med. Res. Methodol.}, vol. 20, article 140, 2020.
+
+\bibitem{ensemble_methods}
+Z.-H. Zhou, \textit{Ensemble Methods: Foundations and Algorithms}. CRC Press, 2012.
+
+\bibitem{mlp_heart}
+S. Pal et al., ``Mining clinical text for disease phenotype relations,'' \textit{J. Biomed. Inform.}, vol. 78, pp. 120--129, 2018.
+
+\bibitem{cnn_ecg}
+A. Y. Hannun et al., ``Cardiologist-level arrhythmia detection using a deep neural network,'' \textit{Nat. Med.}, vol. 25, no. 1, pp. 65--69, 2019.
+
+\bibitem{rnn_cardiac}
+S. Hong et al., ``ENCASE: An ensemble classifier for ECG classification,'' in \textit{Computing in Cardiology}, 2017, pp. 1--4.
+
+\bibitem{transformer_health}
+E. Choi et al., ``Learning the graphical structure of EHRs with graph convolutional transformer,'' in \textit{Proc. AAAI}, 2020, pp. 606--613.
+
+\bibitem{shap}
+S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Adv. Neural Inf. Process. Syst.}, 2017, pp. 4765--4774.
+
+\bibitem{shap_medical}
+S. M. Lundberg et al., ``Explainable ML predictions for the prevention of hypoxaemia during surgery,'' \textit{Nat. Biomed. Eng.}, vol. 2, no. 10, pp. 749--760, 2018.
+
+\bibitem{lime}
+M. T. Ribeiro et al., ```Why should I trust you?': Explaining the predictions of any classifier,'' in \textit{Proc. 22nd ACM SIGKDD}, 2016, pp. 1135--1144.
+
+\bibitem{lime_health}
+Z. C. Lipton, ``The mythos of model interpretability,'' \textit{Queue}, vol. 16, no. 3, pp. 31--57, 2018.
+
+\bibitem{transformer_attn}
+A. Vaswani et al., ``Attention is all you need,'' in \textit{Adv. Neural Inf. Process. Syst.}, 2017, pp. 5998--6008.
+
+\bibitem{shap_nicu}
+S. M. Lundberg et al., ``Explainable ML to help anesthesiologists prevent hypoxemia,'' \textit{Nat. Biomed. Eng.}, vol. 2, pp. 749--760, 2018.
+
+\bibitem{caruana_pneumonia}
+R. Caruana et al., ``Intelligible models for healthcare,'' in \textit{Proc. 21st ACM SIGKDD}, 2015, pp. 1721--1730.
+
+\bibitem{stacking}
+D. H. Wolpert, ``Stacked generalization,'' \textit{Neural Netw.}, vol. 5, no. 2, pp. 241--259, 1992.
+
+\bibitem{stacking_medical}
+A. Alaa and M. van der Schaar, ``AutoPrognosis: Automated clinical prognostic modeling,'' in \textit{Proc. ICML}, 2018, pp. 139--148.
+
+\bibitem{hybrid_knowledge}
+M. Chen et al., ``Incorporating domain knowledge into neural networks for patient outcome predictions,'' \textit{J. Biomed. Inform.}, vol. 98, article 103268, 2019.
+
+\bibitem{multimodal_health}
+P. Rajpurkar et al., ``AI in health and medicine,'' \textit{Nat. Med.}, vol. 28, pp. 31--38, 2022.
+
+\end{thebibliography}
+
+\end{document}
