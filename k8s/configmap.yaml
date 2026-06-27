@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rag-hub-config
+  labels:
+    app: rag-hub
+data:
+  LLM_PROVIDER: "ollama"
+  OLLAMA_BASE_URL: "http://ollama.default.svc.cluster.local:11434/v1"
+  OLLAMA_MODEL: "llama3.1"
+  WEB_SEARCH_ENABLED: "true"
+

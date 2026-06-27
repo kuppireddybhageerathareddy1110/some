@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-hub-deployment
+  labels:
+    app: rag-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-hub
+  template:
+    metadata:
+      labels:
+        app: rag-hub
+    spec:
+      containers:
+        - name: rag-hub-app
+          image: rag-hub:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: RAG_DATA_DIR
+              value: /app/data
+            - name: LLM_PROVIDER
+              valueFrom:
+                configMapKeyRef:
+                  name: rag-hub-config
+                  key: LLM_PROVIDER
+                  optional: true
+            - name: OLLAMA_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: rag-hub-config
+                  key: OLLAMA_BASE_URL
+                  optional: true
+            - name: OLLAMA_MODEL
+              valueFrom:
+                configMapKeyRef:
+                  name: rag-hub-config
+                  key: OLLAMA_MODEL
+                  optional: true
+            - name: WEB_SEARCH_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: rag-hub-config
+                  key: WEB_SEARCH_ENABLED
+                  optional: true
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rag-hub-secrets
+                  key: gemini-api-key
+                  optional: true
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rag-hub-secrets
+                  key: groq-api-key
+                  optional: true
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rag-hub-secrets
+                  key: openai-api-key
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /api/healthz
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/healthz
+              port: 8080
+            initialDelaySeconds: 45
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+          volumeMounts:
+            - name: rag-hub-storage
+              mountPath: /app/data
+      volumes:
+        - name: rag-hub-storage
+          persistentVolumeClaim:
+            claimName: rag-hub-data-claim

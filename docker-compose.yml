@@ -1,0 +1,38 @@
+services:
+  rag-hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rag-hub:latest
+    container_name: rag-hub-app
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - HOST=0.0.0.0
+      - RAG_DATA_DIR=/app/data
+      - LLM_PROVIDER=ollama
+      - OLLAMA_BASE_URL=http://ollama:11434/v1
+      - OLLAMA_MODEL=llama3.1
+      - WEB_SEARCH_ENABLED=true
+      # - OPENAI_API_KEY=your_key_here
+      # - GROQ_API_KEY=your_groq_key_here
+      # - GEMINI_API_KEY=your_gemini_key_here
+    volumes:
+      - rag-data:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: local-ollama-service
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  rag-data:
+  ollama-data:

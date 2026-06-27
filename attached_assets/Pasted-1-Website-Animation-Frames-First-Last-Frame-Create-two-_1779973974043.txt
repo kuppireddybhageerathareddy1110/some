@@ -1,0 +1,75 @@
+1. Website Animation Frames (First + Last Frame) 
+Create two website hero section images for animation purposes. 
+Website type: 
+[restaurant / startup / fitness / AI / fashion / etc.] 
+Theme: 
+[minimal / dark luxury / futuristic / modern / cinematic] 
+Main elements to include: 
+● [object 1] 
+● [object 2] 
+● [object 3] 
+FIRST FRAME: 
+Create a clean static starting frame with all objects in resting positions. 
+LAST FRAME: 
+Create the same scene but in an animated state: 
+● [object 1] doing [movement] 
+● [object 2] doing [movement] 
+● [object 3] doing [movement] 
+Maintain: 
+● same camera angle 
+● same lighting 
+● same website layout 
+● same colors 
+● same object positions 
+Smooth transition compatibility for Google Flow. 
+Horizontal website aspect ratio. 
+High-end premium quality. 
+2. Product Demo — Raw Photo to Product Advertisement 
+Using the uploaded product image, create a premium advertisement image. 
+Product: 
+[product name] 
+Style: 
+[Apple-style / Nike-style / luxury / minimal / futuristic] 
+Background: 
+[dark / studio / gradient / custom] 
+Large background text: 
+[product name] 
+Headline: 
+[text] 
+Small feature highlights: 
+● [feature 1] 
+● [feature 2] 
+● [feature 3] 
+Requirements: 
+● Keep the original product unchanged 
+● Improve lighting and shadows 
+● Professional product photography 
+● Commercial advertisement quality 
+● Ultra detailed 
+● High-end marketing style 
+● 4:5 Instagram ratio 
+3. Drawing → Website Design 
+Using my uploaded sketch, convert it into a real modern website design. 
+Requirements: 
+● Maintain the exact structure and placement from the sketch 
+● Do not add extra sections 
+● Keep all elements in their original positions 
+Website type: 
+[habit app / SaaS / restaurant / portfolio / etc.] 
+Style: 
+[dark luxury / minimal / Apple / futuristic / startup] 
+Colors: 
+[brand colors] 
+Add: 
+● modern typography 
+● realistic UI components 
+● premium visuals 
+● polished spacing 
+● responsive design feel 
+Make it look like a real website ready for development. 
+4. Blurry Image → Ultra Clear 
+Using the uploaded image, restore and enhance it while preserving the original 
+subject and details. Remove blur, increase sharpness, improve textures, recover 
+missing details naturally, improve lighting and clarity, maintain realistic appearance, 
+ultra high resolution, professional quality, highly detailed, clean and natural result 
+without changing the original content. 

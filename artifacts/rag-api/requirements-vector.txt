@@ -1,0 +1,4 @@
+# Optional production vector backend.
+# If this file fails on Windows, install Microsoft C++ Build Tools or use the
+# built-in fallback backend with VECTOR_BACKEND=fallback.
+chromadb==0.5.23

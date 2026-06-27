@@ -1,0 +1,2 @@
+- [Python packages in Replit](python-packages-replit.md) — use `uv pip install` not `uv add`; pyproject.toml source overrides break ML packages
+- [CSS import ordering](css-import-ordering.md) — Google Fonts @import must be at top of index.css, before @theme blocks

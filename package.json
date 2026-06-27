@@ -1,0 +1,28 @@
+{
+  "name": "rag-hub",
+  "version": "0.0.0",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "python -m uvicorn main:app --app-dir artifacts/rag-api --host 0.0.0.0 --port 8080 --reload",
+    "dev:ui": "npm --workspace @workspace/rag-chatbot run dev",
+    "env:python": "powershell -ExecutionPolicy Bypass -File scripts/setup-python.ps1",
+    "cli": "node scripts/rag-cli.mjs",
+    "mcp": "node scripts/rag-mcp-server.mjs",
+    "build": "npm run typecheck && npm run build --workspaces --if-present",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "npm run typecheck:libs && npm run typecheck --workspaces --if-present"
+  },
+  "workspaces": [
+    "artifacts/*",
+    "lib/*",
+    "lib/integrations/*",
+    "scripts"
+  ],
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.8.3",
+    "typescript": "~5.9.3"
+  }
+}

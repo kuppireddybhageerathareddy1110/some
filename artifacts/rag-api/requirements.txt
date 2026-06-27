@@ -1,0 +1,11 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+langchain==0.3.14
+langchain-community==0.3.14
+langchain-openai==0.2.14
+langgraph==0.2.60
+pypdf==5.1.0
+aiosqlite==0.20.0
+python-dotenv==1.0.1
+openai>=1.58.1,<2.0.0
