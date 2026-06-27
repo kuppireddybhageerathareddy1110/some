@@ -1,0 +1,4 @@
+Gradient Descent is an optimization algorithm that minimizes loss.
+Overfitting happens when a model memorizes training data.
+LSTM networks handle long-term dependencies in sequences.
+Bias-Variance tradeoff balances model complexity and generalization.
