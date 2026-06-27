@@ -1,0 +1,62 @@
+.App {
+  text-align: center;
+  background-color: #f0f0f0; /* Light background for contrast */
+  min-height: 100vh; /* Ensures full height */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Arial', sans-serif; /* Consistent font across the app */
+}
+
+.App-logo {
+  height: 40vmin;
+  pointer-events: none;
+  margin-bottom: 20px; /* Adds space below the logo */
+  border-radius: 50%; /* Makes the logo circular */
+  transition: transform 0.2s; /* Smooth scaling on hover */
+}
+
+.App-logo:hover {
+  transform: scale(1.1); /* Slightly enlarges the logo on hover */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .App-logo {
+    animation: App-logo-spin infinite 20s linear;
+  }
+}
+
+.App-header {
+  background-color: #282c34;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+  padding: 20px; /* Padding for better spacing */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth */
+  border-radius: 10px; /* Rounded corners */
+}
+
+.App-link {
+  color: #61dafb;
+  text-decoration: none; /* Removes underline */
+  font-weight: bold; /* Makes the link text bold */
+  transition: color 0.2s; /* Smooth color transition on hover */
+}
+
+.App-link:hover {
+  color: #21a1f1; /* Darker shade on hover */
+}
+
+@keyframes App-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
