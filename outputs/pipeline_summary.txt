@@ -1,0 +1,10 @@
+HEART DISEASE PREDICTION PIPELINE SUMMARY
+============================================================
+
+best_model: Random Forest
+best_f1_score: 0.8760683760683761
+total_samples: 2141
+training_samples: 1712
+test_samples: 429
+num_features: 35
+class_distribution: {1: 1156, 0: 985}
