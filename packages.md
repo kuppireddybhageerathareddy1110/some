@@ -1,0 +1,19 @@
+﻿# Packages
+
+## requirements.txt
+
+``text
+fastapi
+uvicorn
+numpy
+pandas
+scikit-learn
+xgboost
+joblib
+matplotlib
+seaborn
+lime
+shap
+plotly
+``
+
