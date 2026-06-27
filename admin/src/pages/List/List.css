@@ -1,0 +1,44 @@
+.list-container {
+  padding: 20px;
+}
+
+.list-table-header,
+.list-row {
+  display: grid;
+  grid-template-columns: 70px 2fr 1fr 1fr 0.5fr;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  align-items: center;
+}
+
+.list-table-header {
+  font-weight: bold;
+  background: #f7f7f7;
+}
+
+.list-row img {
+  width: 60px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.delete-btn {
+  cursor: pointer;
+  color: red;
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  .list-table-header {
+    display: none;
+  }
+  
+  .list-row {
+    grid-template-columns: 70px 2fr 1fr;
+  }
+
+  .delete-btn {
+    justify-self: end;
+  }
+}
