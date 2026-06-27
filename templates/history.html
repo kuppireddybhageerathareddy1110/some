@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sentiment History</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      z-index: -1;
+      top: 0;
+      left: 0;
+    }
+    .main-content {
+      position: relative;
+      z-index: 1;
+    }
+    iframe {
+      width: 100%;
+      height: 300px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body style='font-family: "Plus Jakarta Sans", "Noto Sans", sans-serif;'>
+
+  <!-- Particle background -->
+  <div id="particles-js"></div>
+
+  <!-- Main content -->
+  <div class="main-content px-6 py-10">
+    <h1 class="text-3xl font-bold text-center text-[#171412] mb-6">Sentiment History</h1>
+     <div class="mb-6 flex justify-start">
+  <a href="{{ url_for('index') }}"
+     class="inline-flex items-center gap-2 bg-gray-200 hover:bg-gray-300
+            text-gray-800 px-4 py-2 rounded-lg shadow text-sm font-medium">
+    ← Back to Analyze
+  </a>
+</div>
+
+    <form method="POST" class="flex flex-wrap gap-4 justify-center mb-6">
+      <select name="chart" class="rounded px-3 py-2 border border-gray-300">
+        <option value="bar" {% if chart_type == 'bar' %}selected{% endif %}>Bar Chart</option>
+        <option value="pie" {% if chart_type == 'pie' %}selected{% endif %}>Pie Chart</option>
+      </select>
+      <select name="limit" class="rounded px-3 py-2 border border-gray-300">
+        <option value="5" {% if limit == 5 %}selected{% endif %}>Last 5</option>
+        <option value="10" {% if limit == 10 %}selected{% endif %}>Last 10</option>
+        <option value="25" {% if limit == 25 %}selected{% endif %}>Last 25</option>
+      </select>
+      <select name="sort_by" class="rounded px-3 py-2 border border-gray-300">
+        <option value="default">Default</option>
+        <option value="polarity" {% if sort_by == 'polarity' %}selected{% endif %}>Sort by Polarity</option>
+        <option value="sentiment" {% if sort_by == 'sentiment' %}selected{% endif %}>Sort by Sentiment</option>
+      </select>
+      <input type="date" name="start_date" value="{{ start_date }}" class="px-3 py-2 border border-gray-300 rounded">
+      <input type="date" name="end_date" value="{{ end_date }}" class="px-3 py-2 border border-gray-300 rounded">
+      <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded" type="submit">Filter</button>
+      <a href="/export_csv" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">Export CSV</a>
+      {% if session.user == 'admin@example.com' %}
+        <a href="/admin" class="text-sm text-blue-600 underline">Admin Dashboard</a>
+      {% endif %}
+    </form>
+
+    <!-- Chart -->
+    <div class="max-w-2xl mx-auto bg-[#f4f2f1] p-6 rounded-xl shadow mb-10">
+      <canvas id="sentimentChart"></canvas>
+    </div>
+    
+    <!-- Sentiment Entries -->
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-xl font-semibold mb-4">Recent Entries</h2>
+      <ul class="space-y-6">
+        {% for entry in results %}
+        <li class="p-4 bg-[#f3e2d2] rounded-lg shadow text-[#171412]">
+          <div class="flex justify-between items-start">
+            <div>
+              <p><strong>{{ entry.sentiment }}</strong> — Score: {{ "%.2f"|format(entry.polarity) }}</p>
+              <p>"{{ entry.text | truncate(80, True) }}"</p>
+            </div>
+            <form method="POST" action="/delete/{{ entry._id }}" onsubmit="return confirm('Delete this entry?');">
+              <button type="submit" class="ml-4 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-full text-sm">
+                Delete
+              </button>
+            </form>
+          </div>
+          {% if entry.lime_html %}
+          <div class="mt-4">
+            <h3 class="text-md font-semibold">Explanation:</h3>
+            <iframe srcdoc="{{ entry.lime_html | safe }}"></iframe>
+          </div>
+          {% endif %}
+        </li>
+        {% else %}
+        <li class="text-center text-gray-500 italic">No sentiment entries found.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Chart.js Script -->
+  <script>
+    const ctx = document.getElementById('sentimentChart').getContext('2d');
+    const chartType = "{{ chart_type }}";
+    const labels = {{ labels | tojson }};
+    const values = {{ values | tojson }};
+
+    const config = {
+      type: chartType,
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: ['#34d399', '#f87171', '#fbbf24'],
+          borderColor: '#fff',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Sentiment Analysis Summary' }
+        }
+      }
+    };
+
+    new Chart(ctx, config);
+  </script>
+
+  <!-- particles.js config -->
+  <script>
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 80 },
+        color: { value: "#444444" },
+        shape: { type: "circle" },
+        opacity: { value: 0.9 },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 120,
+          color: "#888888",
+          opacity: 0.6,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 1.2,
+          direction: "none",
+          out_mode: "bounce"
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "repulse" },
+          onclick: { enable: true, mode: "push" }
+        },
+        modes: {
+          repulse: { distance: 100 },
+          push: { particles_nb: 4 }
+        }
+      },
+      retina_detect: true
+    });
+  </script>
+
+</body>
+</html>

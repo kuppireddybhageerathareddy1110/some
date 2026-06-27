@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+  <style>
+    /* Background container for particles */
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      background-color: #0f172a; /* dark background for contrast */
+    }
+
+    /* Ensure main content appears above particle background */
+    .main-content {
+      position: relative;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-8 text-white" style='font-family: "Plus Jakarta Sans", "Noto Sans", sans-serif;'>
+
+  <!-- Particle background -->
+  <div id="particles-js"></div>
+
+  <!-- Main content -->
+  <div class="max-w-6xl mx-auto main-content">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-white">Admin Dashboard</h1>
+      <div>
+        <a href="/" class="inline-block bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-full text-sm">Home</a>
+        <a href="{{ url_for('logout') }}" class="ml-4 text-red-400 hover:underline text-sm">Logout</a>
+      </div>
+    </div>
+
+    <p class="text-sm text-gray-300 mb-4">Logged in as: <strong>{{ session.user }}</strong></p>
+
+    <div class="bg-white text-black p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">All Sentiment Entries</h2>
+      <div class="overflow-auto">
+        <table class="w-full text-left border border-gray-300 text-sm">
+          <thead class="bg-gray-200 text-gray-700">
+            <tr>
+              <th class="p-2">User</th>
+              <th class="p-2">Text</th>
+              <th class="p-2">Polarity</th>
+              <th class="p-2">Sentiment</th>
+              <th class="p-2">Confidence</th>
+              <th class="p-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in results %}
+            <tr class="border-t hover:bg-gray-50">
+              <td class="p-2 text-blue-800">{{ entry.user }}</td>
+              <td class="p-2">{{ entry.text[:60] }}{% if entry.text|length > 60 %}...{% endif %}</td>
+              <td class="p-2">{{ entry.polarity }}</td>
+              <td class="p-2">{{ entry.sentiment }}</td>
+              <td class="p-2">{{ entry.confidence }}%</td>
+              <td class="p-2">
+                <form method="POST" action="/admin/delete/{{ entry._id }}" onsubmit="return confirm('Delete this entry?');">
+                  <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-full">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- particles.js config -->
+  <script>
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 80 },
+        color: { value: "#ffffff" },
+        shape: { type: "circle" },
+        opacity: {
+          value: 0.7,
+          random: false
+        },
+        size: {
+          value: 3,
+          random: true
+        },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: "#ffffff",
+          opacity: 0.4,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: "none",
+          out_mode: "bounce"
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "repulse" },
+          onclick: { enable: true, mode: "push" }
+        },
+        modes: {
+          repulse: { distance: 100 },
+          push: { particles_nb: 4 }
+        }
+      },
+      retina_detect: true
+    });
+  </script>
+</body>
+</html>
