@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+
+<url>
+  <loc>https://rohith2201.vercel.app/</loc>
+  <lastmod>2025-03-24T11:32:29+00:00</lastmod>
+  <priority>1.00</priority>
+</url>
+<url>
+  <loc>https://rohith2201.vercel.app/index.html</loc>
+  <lastmod>2025-03-29T02:03:43+00:00</lastmod>
+  <priority>0.80</priority>
+</url>
+<url>
+  <loc>https://rohith2201.vercel.app/J.V%20L%20S%20ROHITH.pdf</loc>
+  <lastmod>2025-03-29T02:03:43+00:00</lastmod>
+  <priority>0.80</priority>
+</url>
+<url>
+  <loc>https://rohith2201.vercel.app/services.html</loc>
+  <lastmod>2025-03-29T02:03:43+00:00</lastmod>
+  <priority>0.80</priority>
+</url>
+<url>
+<loc>https://rohith2201.vercel.app/work.html</loc>
+<lastmod>2025-03-29T02:06:40+00:00</lastmod>
+<priority>0.80</priority>
+</url>
+
+
+</urlset>
