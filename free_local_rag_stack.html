@@ -1,0 +1,277 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.section { margin-bottom: 2rem; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .75rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: .75rem; }
+.row { display: flex; align-items: flex-start; gap: 1rem; }
+.badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 20px; }
+.free { background: var(--color-background-success); color: var(--color-text-success); }
+.local { background: var(--color-background-info); color: var(--color-text-info); }
+.warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+.label { font-size: 13px; color: var(--color-text-secondary); min-width: 110px; }
+.value { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: .75rem 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.chip { display: inline-block; font-size: 12px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; padding: 2px 8px; margin: 2px 2px 0 0; }
+.icon { font-size: 18px; margin-right: 8px; vertical-align: -3px; }
+.step-num { min-width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+.alert { background: var(--color-background-warning); border: 0.5px solid var(--color-border-warning); border-radius: var(--border-radius-md); padding: .75rem 1rem; font-size: 13px; color: var(--color-text-warning); margin-bottom: 1rem; }
+h2 { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin-bottom: .25rem; }
+h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+</style>
+
+<div style="padding: 1rem 0">
+
+<div class="alert">
+  <i class="ti ti-cpu icon" aria-hidden="true"></i><strong>Your system:</strong> i5-1035G1 · 16 GB RAM · No GPU · Windows 11 &nbsp;— all replacements below run <strong>100% locally, 100% free</strong>.
+</div>
+
+<div class="section">
+  <div class="section-title">Paid → Free replacements</div>
+
+  <div class="card">
+    <div class="row">
+      <div style="flex:1">
+        <div class="row" style="align-items:center; margin-bottom:.4rem">
+          <i class="ti ti-brain icon" aria-hidden="true" style="font-size:20px"></i>
+          <h3>LLM (GPT-4.1 → Ollama)</h3>
+          <span class="badge free" style="margin-left:auto">Free</span>
+          <span class="badge local" style="margin-left:4px">Local</span>
+        </div>
+        <div class="sub">Run open-weight models entirely on your CPU. Ollama handles download + serving.</div>
+        <div class="divider"></div>
+        <div class="row">
+          <span class="label">Best fit for you</span>
+          <div>
+            <span class="chip">phi3:mini (3.8B)</span>
+            <span class="chip">gemma2:2b</span>
+            <span class="chip">tinyllama</span>
+            <div class="sub" style="margin-top:4px">Fits in ~4–6 GB RAM · reasonable speed on CPU</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <span class="label">Install</span>
+          <div style="font-family: var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:6px 10px; border-radius:6px; color:var(--color-text-primary)">
+            winget install ollama<br>
+            ollama pull phi3:mini
+          </div>
+        </div>
+        <div class="row" style="margin-top:.5rem">
+          <span class="label">API endpoint</span>
+          <span class="value" style="font-family:var(--font-mono); font-size:12px">http://localhost:11434/v1</span>
+        </div>
+        <div class="sub" style="margin-top:.35rem">OpenAI-compatible — just change <code>baseURL</code> in your code, no other changes needed.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-vector icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>Embeddings (OpenAI → nomic-embed-text)</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+      <span class="badge local" style="margin-left:4px">Local</span>
+    </div>
+    <div class="sub">1536-dim embeddings via Ollama. Same quality as text-embedding-3-small for RAG tasks.</div>
+    <div class="divider"></div>
+    <div class="row">
+      <span class="label">Pull model</span>
+      <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:6px 10px; border-radius:6px">
+        ollama pull nomic-embed-text<br>
+        <span style="color:var(--color-text-secondary)"># Alternative: mxbai-embed-large</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="row" style="margin-top:.25rem">
+      <span class="label">Code change</span>
+      <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:6px 10px; border-radius:6px">
+        model: 'nomic-embed-text',<br>
+        baseURL: 'http://localhost:11434/v1',<br>
+        apiKey: 'ollama'
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-database icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>Vector DB (pgvector) → ChromaDB</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+      <span class="badge local" style="margin-left:4px">Local</span>
+    </div>
+    <div class="sub">ChromaDB is a pure-Python vector DB — no Docker, no Postgres, no setup. Persists to a local folder.</div>
+    <div class="divider"></div>
+    <div class="grid2">
+      <div>
+        <div class="sub" style="font-weight:500; color:var(--color-text-primary)">Why not pgvector?</div>
+        <div class="sub" style="margin-top:3px">Requires Docker + Postgres. Harder to run on Windows without WSL2.</div>
+      </div>
+      <div>
+        <div class="sub" style="font-weight:500; color:var(--color-text-primary)">ChromaDB instead</div>
+        <div class="sub" style="margin-top:3px"><code>pip install chromadb</code> — that's it. Works in Python directly.</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:8px 10px; border-radius:6px">
+      import chromadb<br>
+      client = chromadb.PersistentClient(path="./chroma_db")<br>
+      col = client.get_or_create_collection("docs")
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-file-text icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>File Storage (S3) → Local disk</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+    </div>
+    <div class="sub">No S3 needed. Save uploads to <code>./uploads/</code> on disk. Use Python's <code>shutil</code> or FastAPI's <code>UploadFile</code>.</div>
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:8px 10px; border-radius:6px">
+      <span style="color:var(--color-text-secondary)"># FastAPI file save</span><br>
+      with open(f"uploads/{file.filename}", "wb") as f:<br>
+      &nbsp;&nbsp;shutil.copyfileobj(file.file, f)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-arrows-exchange icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>Queue (BullMQ + Redis) → Python threading</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+    </div>
+    <div class="sub">BullMQ needs Redis (memory overhead). For local use, Python's <code>concurrent.futures</code> or <code>threading</code> is sufficient and zero-setup.</div>
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:8px 10px; border-radius:6px">
+      from concurrent.futures import ThreadPoolExecutor<br>
+      executor = ThreadPoolExecutor(max_workers=2)<br>
+      executor.submit(process_document, filepath)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-layout icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>Frontend (Next.js) → Gradio or Streamlit</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+      <span class="badge local" style="margin-left:4px">Local</span>
+    </div>
+    <div class="sub">No Node.js build pipeline needed. Gradio gives you a full chat UI with file upload in ~30 lines of Python.</div>
+    <div class="divider"></div>
+    <div class="grid2">
+      <div>
+        <div class="chip">Gradio</div>
+        <div class="sub" style="margin-top:4px">Best for chat + file upload. <code>pip install gradio</code></div>
+      </div>
+      <div>
+        <div class="chip">Streamlit</div>
+        <div class="sub" style="margin-top:4px">Better for dashboards. <code>pip install streamlit</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center; margin-bottom:.4rem">
+      <i class="ti ti-server icon" aria-hidden="true" style="font-size:20px"></i>
+      <h3>Backend (Next.js routes) → FastAPI</h3>
+      <span class="badge free" style="margin-left:auto">Free</span>
+    </div>
+    <div class="sub">FastAPI is lightweight, fast, and runs natively on Windows. No Docker needed for dev.</div>
+    <div class="divider"></div>
+    <div style="font-family:var(--font-mono); font-size:12px; background:var(--color-background-secondary); padding:8px 10px; border-radius:6px">
+      pip install fastapi uvicorn<br>
+      uvicorn main:app --reload --port 8000
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Full free stack at a glance</div>
+  <div class="card">
+    <div style="display:grid; grid-template-columns: 130px 1fr 1fr; gap: 10px 16px; font-size:13px;">
+      <div style="font-weight:500; color:var(--color-text-secondary); font-size:11px; text-transform:uppercase; letter-spacing:.05em">Layer</div>
+      <div style="font-weight:500; color:var(--color-text-secondary); font-size:11px; text-transform:uppercase; letter-spacing:.05em">Was (paid)</div>
+      <div style="font-weight:500; color:var(--color-text-secondary); font-size:11px; text-transform:uppercase; letter-spacing:.05em">Now (free)</div>
+      <div style="height:.5px; background:var(--color-border-tertiary); grid-column:1/-1; margin:2px 0"></div>
+      <div class="label" style="min-width:0">LLM</div><div>GPT-4.1 (paid API)</div><div><span class="chip">Ollama</span> + <span class="chip">phi3:mini</span></div>
+      <div class="label" style="min-width:0">Embeddings</div><div>OpenAI text-embedding-3-small</div><div><span class="chip">nomic-embed-text</span> via Ollama</div>
+      <div class="label" style="min-width:0">Vector DB</div><div>PostgreSQL + pgvector</div><div><span class="chip">ChromaDB</span> (local files)</div>
+      <div class="label" style="min-width:0">Storage</div><div>AWS S3</div><div><span class="chip">Local disk</span> (<code>./uploads</code>)</div>
+      <div class="label" style="min-width:0">Queue</div><div>BullMQ + Redis</div><div><span class="chip">Python ThreadPoolExecutor</span></div>
+      <div class="label" style="min-width:0">Backend</div><div>Next.js route handlers</div><div><span class="chip">FastAPI</span> + uvicorn</div>
+      <div class="label" style="min-width:0">Frontend</div><div>Next.js 15 + React</div><div><span class="chip">Gradio</span> or <span class="chip">Streamlit</span></div>
+      <div class="label" style="min-width:0">Auth</div><div>Auth.js / NextAuth</div><div><span class="chip">None needed</span> (local only)</div>
+      <div class="label" style="min-width:0">Observability</div><div>Langfuse (paid tier)</div><div><span class="chip">MLflow</span> (free, local)</div>
+      <div class="label" style="min-width:0">Deployment</div><div>Docker + Kubernetes</div><div><span class="chip">Python venv</span> + <span class="chip">uvicorn</span></div>
+      <div class="label" style="min-width:0">ORM</div><div>Prisma</div><div><span class="chip">SQLite</span> + <span class="chip">SQLAlchemy</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Build order for your machine</div>
+  <div class="card">
+    <div style="display:flex; flex-direction:column; gap:.75rem">
+      <div class="row">
+        <div class="step-num">1</div>
+        <div>
+          <div class="value">Install Ollama + pull models</div>
+          <div class="sub">ollama pull phi3:mini &amp;&amp; ollama pull nomic-embed-text · ~3 GB total</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="step-num">2</div>
+        <div>
+          <div class="value">Set up Python venv</div>
+          <div class="sub">python -m venv .venv &amp;&amp; pip install fastapi uvicorn chromadb pypdf langchain gradio</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="step-num">3</div>
+        <div>
+          <div class="value">Build FastAPI upload + chunk + embed pipeline</div>
+          <div class="sub">POST /upload → parse PDF → chunk → embed via Ollama → store in ChromaDB</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="step-num">4</div>
+        <div>
+          <div class="value">Build retrieval + generation endpoint</div>
+          <div class="sub">POST /chat → embed query → ChromaDB similarity search → prompt → Ollama LLM → return answer</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="step-num">5</div>
+        <div>
+          <div class="value">Wrap with Gradio UI</div>
+          <div class="sub">File upload widget + chat interface in ~30 lines. Runs at localhost:7860</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">RAM budget on your 16 GB</div>
+  <div class="card">
+    <div style="display:grid; grid-template-columns: 1fr 80px; gap:8px 16px; font-size:13px">
+      <div style="font-weight:500; color:var(--color-text-secondary); font-size:11px; text-transform:uppercase">Component</div>
+      <div style="font-weight:500; color:var(--color-text-secondary); font-size:11px; text-transform:uppercase; text-align:right">RAM</div>
+      <div>Ollama (phi3:mini, 4-bit)</div><div style="text-align:right">~2.5 GB</div>
+      <div>nomic-embed-text</div><div style="text-align:right">~0.5 GB</div>
+      <div>ChromaDB (in-memory index)</div><div style="text-align:right">~0.3 GB</div>
+      <div>FastAPI + Python</div><div style="text-align:right">~0.3 GB</div>
+      <div>Gradio frontend</div><div style="text-align:right">~0.2 GB</div>
+      <div>Windows + browser</div><div style="text-align:right">~4 GB</div>
+      <div style="height:.5px; background:var(--color-border-tertiary); grid-column:1/-1"></div>
+      <div style="font-weight:500">Total used</div><div style="text-align:right; font-weight:500">~7.8 GB</div>
+      <div style="color:var(--color-text-success); font-size:12px">Headroom remaining</div><div style="text-align:right; color:var(--color-text-success); font-size:12px">~8 GB ✓</div>
+    </div>
+  </div>
+</div>
+
+</div>

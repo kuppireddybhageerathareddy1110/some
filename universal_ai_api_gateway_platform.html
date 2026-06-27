@@ -1,0 +1,616 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --p-purple: #7F77DD; --bg-purple: #EEEDFE; --t-purple: #3C3489;
+  --p-teal: #1D9E75; --bg-teal: #E1F5EE; --t-teal: #085041;
+  --p-amber: #BA7517; --bg-amber: #FAEEDA; --t-amber: #633806;
+  --p-coral: #D85A30; --bg-coral: #FAECE7; --t-coral: #4A1B0C;
+  --p-blue: #378ADD; --bg-blue: #E6F1FB; --t-blue: #0C447C;
+  --p-green: #639922; --bg-green: #EAF3DE; --t-green: #27500A;
+  --p-gray: #888780; --bg-gray: #F1EFE8; --t-gray: #2C2C2A;
+  --p-red: #E24B4A; --bg-red: #FCEBEB; --t-red: #501313;
+  --p-pink: #D4537E; --bg-pink: #FBEAF0; --t-pink: #4B1528;
+}
+body { font-family: var(--font-sans, sans-serif); font-size: 14px; color: var(--color-text-primary); background: transparent; }
+
+.nav { display: flex; gap: 6px; padding: 12px 0 16px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 20px; flex-wrap: wrap; }
+.tab { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: transparent; color: var(--color-text-secondary); cursor: pointer; font-size: 13px; transition: all .15s; }
+.tab:hover { background: var(--color-background-secondary); }
+.tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); font-weight: 500; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.metric-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.metric-value { font-size: 26px; font-weight: 500; line-height: 1; }
+.metric-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+.metric-up { color: var(--p-green); } .metric-dn { color: var(--p-red); }
+
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px 18px; }
+.card-title { font-size: 13px; font-weight: 500; margin-bottom: 14px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+.badge-green { background: var(--bg-green); color: var(--t-green); }
+.badge-blue { background: var(--bg-blue); color: var(--t-blue); }
+.badge-amber { background: var(--bg-amber); color: var(--t-amber); }
+.badge-red { background: var(--bg-red); color: var(--t-red); }
+.badge-purple { background: var(--bg-purple); color: var(--t-purple); }
+.badge-gray { background: var(--bg-gray); color: var(--t-gray); }
+.badge-teal { background: var(--bg-teal); color: var(--t-teal); }
+
+.bar-wrap { margin-bottom: 10px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.bar-track { height: 6px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+
+.log-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+.log-row:last-child { border-bottom: none; }
+.log-method { font-family: var(--font-mono, monospace); font-size: 11px; padding: 2px 6px; border-radius: 4px; min-width: 40px; text-align: center; font-weight: 500; }
+.log-path { font-family: var(--font-mono, monospace); color: var(--color-text-secondary); flex: 1; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-ms { color: var(--color-text-secondary); min-width: 48px; text-align: right; }
+
+.tag { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-family: var(--font-mono, monospace); margin: 2px; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 10px; margin-bottom: 20px; }
+.feature-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+.feature-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+.feature-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.feature-desc { font-size: 11px; color: var(--color-text-secondary); line-height: 1.5; }
+
+.arch-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.arch-layer { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.arch-layer-title { font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+.arch-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.code-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; font-family: var(--font-mono, monospace); font-size: 11px; line-height: 1.7; overflow-x: auto; margin-bottom: 14px; white-space: pre; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.table th { text-align: left; padding: 6px 10px; color: var(--color-text-secondary); font-weight: 500; font-size: 11px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.table td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); vertical-align: top; }
+.table tr:last-child td { border-bottom: none; }
+
+.progress-ring-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.ring-label { flex: 1; }
+.ring-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.ring-desc { font-size: 11px; color: var(--color-text-secondary); }
+
+.h2 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+.muted { color: var(--color-text-secondary); font-size: 12px; }
+
+.sparkline { width: 100%; height: 48px; }
+.checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.checklist-item:last-child { border-bottom: none; }
+.check-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; }
+.check-done { background: var(--bg-green); color: var(--t-green); }
+.check-todo { background: var(--bg-amber); color: var(--t-amber); }
+.check-adv { background: var(--bg-purple); color: var(--t-purple); }
+
+.animated-bar { animation: growBar .8s cubic-bezier(.4,0,.2,1) both; }
+@keyframes growBar { from { width: 0 !important; } }
+
+.toggle-section { cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.toggle-section .arrow { transition: transform .2s; font-size: 12px; color: var(--color-text-secondary); }
+.collapsible { overflow: hidden; max-height: 0; transition: max-height .3s; }
+.collapsible.open { max-height: 600px; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.pulse { animation: pulse 2s ease-in-out infinite; }
+</style>
+
+<h2 class="sr-only">Universal AI API Gateway — Developer Platform Dashboard covering architecture, metrics, rate limiting, model routing, and production checklist</h2>
+
+<nav class="nav">
+  <button class="tab active" onclick="setTab('overview')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Overview</button>
+  <button class="tab" onclick="setTab('arch')"><i class="ti ti-sitemap" aria-hidden="true"></i> Architecture</button>
+  <button class="tab" onclick="setTab('models')"><i class="ti ti-brain" aria-hidden="true"></i> Model router</button>
+  <button class="tab" onclick="setTab('ratelimit')"><i class="ti ti-gauge" aria-hidden="true"></i> Rate limiter</button>
+  <button class="tab" onclick="setTab('monitor')"><i class="ti ti-chart-line" aria-hidden="true"></i> Monitoring</button>
+  <button class="tab" onclick="setTab('checklist')"><i class="ti ti-checks" aria-hidden="true"></i> Prod checklist</button>
+  <button class="tab" onclick="setTab('resume')"><i class="ti ti-file-cv" aria-hidden="true"></i> Resume kit</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="tab-overview" class="section active">
+  <div style="margin-bottom:16px">
+    <div class="h2">Universal AI API Gateway</div>
+    <p class="muted">Production-grade multi-model API platform · AI / ML / DL / NLP domain · Full-stack portfolio flagship</p>
+  </div>
+  <div class="grid-4">
+    <div class="metric"><div class="metric-label">Models proxied</div><div class="metric-value" style="color:var(--p-purple)">12</div><div class="metric-sub">OpenAI · Anthropic · HF · Gemini · Mistral…</div></div>
+    <div class="metric"><div class="metric-label">Req / min (simulated)</div><div class="metric-value" id="rpm-val" style="color:var(--p-teal)">847</div><div class="metric-sub metric-up">↑ 14% vs last hour</div></div>
+    <div class="metric"><div class="metric-label">Avg latency</div><div class="metric-value" id="lat-val" style="color:var(--p-blue)">312<span style="font-size:14px">ms</span></div><div class="metric-sub metric-up">↓ 22ms vs baseline</div></div>
+    <div class="metric"><div class="metric-label">Cache hit rate</div><div class="metric-value" id="cache-val" style="color:var(--p-amber)">68<span style="font-size:14px">%</span></div><div class="metric-sub">Semantic + exact match</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Traffic by model provider</div>
+      <div class="bar-wrap"><div class="bar-label"><span>OpenAI GPT-4o</span><span>38%</span></div><div class="bar-track"><div class="bar-fill animated-bar" style="width:38%;background:var(--p-teal)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Anthropic Claude</span><span>27%</span></div><div class="bar-track"><div class="bar-fill animated-bar" style="width:27%;background:var(--p-purple)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Mistral 7B (local)</span><span>18%</span></div><div class="bar-track"><div class="bar-fill animated-bar" style="width:18%;background:var(--p-blue)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Gemini 1.5 Pro</span><span>11%</span></div><div class="bar-track"><div class="bar-fill animated-bar" style="width:11%;background:var(--p-amber)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>HuggingFace (NLP)</span><span>6%</span></div><div class="bar-track"><div class="bar-fill animated-bar" style="width:6%;background:var(--p-coral)"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Live request log</div>
+      <div id="live-log"></div>
+    </div>
+  </div>
+  <div class="feature-grid">
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-purple)"><i class="ti ti-lock" style="color:var(--p-purple)" aria-hidden="true"></i></div><div><div class="feature-name">JWT auth + API keys</div><div class="feature-desc">Multi-tenant auth with scoped permissions and key rotation</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-teal)"><i class="ti ti-gauge" style="color:var(--p-teal)" aria-hidden="true"></i></div><div><div class="feature-name">Token-bucket rate limiter</div><div class="feature-desc">Per-user, per-model, per-tier limits with Redis backend</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-blue)"><i class="ti ti-database" style="color:var(--p-blue)" aria-hidden="true"></i></div><div><div class="feature-name">Semantic caching</div><div class="feature-desc">Vector similarity cache — saves costs by 40–70%</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-amber)"><i class="ti ti-route" style="color:var(--p-amber)" aria-hidden="true"></i></div><div><div class="feature-name">Intelligent model routing</div><div class="feature-desc">Cost · latency · capability-aware routing decisions</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-coral)"><i class="ti ti-activity" style="color:var(--p-coral)" aria-hidden="true"></i></div><div><div class="feature-name">Prometheus + Grafana</div><div class="feature-desc">Full observability stack with custom dashboards</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-green)"><i class="ti ti-refresh" style="color:var(--p-green)" aria-hidden="true"></i></div><div><div class="feature-name">Auto retry + fallback</div><div class="feature-desc">Circuit breaker + exponential backoff across providers</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-pink)"><i class="ti ti-chart-bar" style="color:var(--p-pink)" aria-hidden="true"></i></div><div><div class="feature-name">Cost analytics</div><div class="feature-desc">Per-request token cost tracking and budget enforcement</div></div></div>
+    <div class="feature-item"><div class="feature-icon" style="background:var(--bg-gray)"><i class="ti ti-box" style="color:var(--p-gray)" aria-hidden="true"></i></div><div><div class="feature-name">Docker + K8s ready</div><div class="feature-desc">Helm charts, HPA autoscaling, multi-region deploy</div></div></div>
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<div id="tab-arch" class="section">
+  <div style="margin-bottom:16px"><div class="h2">System architecture</div><p class="muted">Full request lifecycle through the gateway layers</p></div>
+  <svg width="100%" viewBox="0 0 640 500" role="img"><title>AI Gateway architecture diagram</title><desc>Layered architecture showing client, gateway, services, providers, and infrastructure layers</desc>
+    <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <!-- CLIENT LAYER -->
+    <rect x="20" y="10" width="600" height="56" rx="10" fill="none" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4 3"/>
+    <text x="30" y="28" font-size="11" fill="var(--color-text-secondary)" font-family="var(--font-sans,sans-serif)" font-weight="500">Client layer</text>
+    <rect x="40" y="32" width="90" height="28" rx="6" fill="var(--bg-gray)" stroke="var(--p-gray)" stroke-width="0.5"/>
+    <text x="85" y="50" text-anchor="middle" font-size="12" fill="var(--t-gray)" font-family="var(--font-sans,sans-serif)">Web app</text>
+    <rect x="148" y="32" width="90" height="28" rx="6" fill="var(--bg-gray)" stroke="var(--p-gray)" stroke-width="0.5"/>
+    <text x="193" y="50" text-anchor="middle" font-size="12" fill="var(--t-gray)" font-family="var(--font-sans,sans-serif)">Mobile SDK</text>
+    <rect x="256" y="32" width="90" height="28" rx="6" fill="var(--bg-gray)" stroke="var(--p-gray)" stroke-width="0.5"/>
+    <text x="301" y="50" text-anchor="middle" font-size="12" fill="var(--t-gray)" font-family="var(--font-sans,sans-serif)">3rd-party API</text>
+    <rect x="364" y="32" width="90" height="28" rx="6" fill="var(--bg-gray)" stroke="var(--p-gray)" stroke-width="0.5"/>
+    <text x="409" y="50" text-anchor="middle" font-size="12" fill="var(--t-gray)" font-family="var(--font-sans,sans-serif)">CLI / scripts</text>
+    <!-- arrows down to gateway -->
+    <line x1="85" y1="60" x2="150" y2="92" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="193" y1="60" x2="210" y2="92" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="301" y1="60" x2="280" y2="92" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="409" y1="60" x2="340" y2="92" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <!-- GATEWAY CORE -->
+    <rect x="20" y="90" width="600" height="130" rx="10" fill="var(--bg-purple)" fill-opacity="0.18" stroke="var(--p-purple)" stroke-width="0.5" stroke-dasharray="4 3"/>
+    <text x="30" y="108" font-size="11" fill="var(--t-purple)" font-family="var(--font-sans,sans-serif)" font-weight="500">Gateway core (FastAPI + async)</text>
+    <!-- middleware chain -->
+    <rect x="40" y="116" width="110" height="44" rx="7" fill="var(--bg-purple)" stroke="var(--p-purple)" stroke-width="0.5"/>
+    <text x="95" y="134" text-anchor="middle" font-size="12" fill="var(--t-purple)" font-family="var(--font-sans,sans-serif)" font-weight="500">Auth / JWT</text>
+    <text x="95" y="150" text-anchor="middle" font-size="10" fill="var(--p-purple)" font-family="var(--font-sans,sans-serif)">API key scopes</text>
+    <line x1="150" y1="138" x2="166" y2="138" stroke="var(--p-purple)" stroke-width="1" marker-end="url(#arr2)"/>
+    <rect x="166" y="116" width="110" height="44" rx="7" fill="var(--bg-purple)" stroke="var(--p-purple)" stroke-width="0.5"/>
+    <text x="221" y="134" text-anchor="middle" font-size="12" fill="var(--t-purple)" font-family="var(--font-sans,sans-serif)" font-weight="500">Rate limiter</text>
+    <text x="221" y="150" text-anchor="middle" font-size="10" fill="var(--p-purple)" font-family="var(--font-sans,sans-serif)">Redis token-bucket</text>
+    <line x1="276" y1="138" x2="292" y2="138" stroke="var(--p-purple)" stroke-width="1" marker-end="url(#arr2)"/>
+    <rect x="292" y="116" width="110" height="44" rx="7" fill="var(--bg-purple)" stroke="var(--p-purple)" stroke-width="0.5"/>
+    <text x="347" y="134" text-anchor="middle" font-size="12" fill="var(--t-purple)" font-family="var(--font-sans,sans-serif)" font-weight="500">Semantic cache</text>
+    <text x="347" y="150" text-anchor="middle" font-size="10" fill="var(--p-purple)" font-family="var(--font-sans,sans-serif)">pgvector + Redis</text>
+    <line x1="402" y1="138" x2="418" y2="138" stroke="var(--p-purple)" stroke-width="1" marker-end="url(#arr2)"/>
+    <rect x="418" y="116" width="110" height="44" rx="7" fill="var(--bg-purple)" stroke="var(--p-purple)" stroke-width="0.5"/>
+    <text x="473" y="134" text-anchor="middle" font-size="12" fill="var(--t-purple)" font-family="var(--font-sans,sans-serif)" font-weight="500">Model router</text>
+    <text x="473" y="150" text-anchor="middle" font-size="10" fill="var(--p-purple)" font-family="var(--font-sans,sans-serif)">cost + latency aware</text>
+    <!-- logging bar -->
+    <rect x="40" y="178" width="490" height="28" rx="6" fill="var(--bg-blue)" stroke="var(--p-blue)" stroke-width="0.5"/>
+    <text x="285" y="196" text-anchor="middle" font-size="12" fill="var(--t-blue)" font-family="var(--font-sans,sans-serif)" font-weight="500">Structured logging · OpenTelemetry tracing · Cost metering</text>
+    <!-- arrows down -->
+    <line x1="95" y1="220" x2="95" y2="250" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="221" y1="220" x2="221" y2="250" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="347" y1="220" x2="347" y2="250" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <line x1="473" y1="220" x2="473" y2="250" stroke="var(--color-border-secondary)" stroke-width="0.5" marker-end="url(#arr2)"/>
+    <!-- PROVIDER LAYER -->
+    <rect x="20" y="248" width="600" height="70" rx="10" fill="var(--bg-teal)" fill-opacity="0.2" stroke="var(--p-teal)" stroke-width="0.5" stroke-dasharray="4 3"/>
+    <text x="30" y="266" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)" font-weight="500">Model providers (circuit-breaker + retry)</text>
+    <rect x="40" y="272" width="90" height="34" rx="6" fill="var(--bg-teal)" stroke="var(--p-teal)" stroke-width="0.5"/>
+    <text x="85" y="293" text-anchor="middle" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)">OpenAI</text>
+    <rect x="145" y="272" width="90" height="34" rx="6" fill="var(--bg-teal)" stroke="var(--p-teal)" stroke-width="0.5"/>
+    <text x="190" y="293" text-anchor="middle" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)">Anthropic</text>
+    <rect x="250" y="272" width="90" height="34" rx="6" fill="var(--bg-teal)" stroke="var(--p-teal)" stroke-width="0.5"/>
+    <text x="295" y="293" text-anchor="middle" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)">Gemini</text>
+    <rect x="355" y="272" width="90" height="34" rx="6" fill="var(--bg-teal)" stroke="var(--p-teal)" stroke-width="0.5"/>
+    <text x="400" y="293" text-anchor="middle" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)">Mistral local</text>
+    <rect x="460" y="272" width="90" height="34" rx="6" fill="var(--bg-teal)" stroke="var(--p-teal)" stroke-width="0.5"/>
+    <text x="505" y="293" text-anchor="middle" font-size="11" fill="var(--t-teal)" font-family="var(--font-sans,sans-serif)">HuggingFace</text>
+    <!-- INFRA -->
+    <rect x="20" y="340" width="600" height="140" rx="10" fill="none" stroke="var(--color-border-tertiary)" stroke-width="0.5" stroke-dasharray="4 3"/>
+    <text x="30" y="358" font-size="11" fill="var(--color-text-secondary)" font-family="var(--font-sans,sans-serif)" font-weight="500">Infrastructure layer (free tier)</text>
+    <rect x="40" y="364" width="90" height="40" rx="7" fill="var(--bg-amber)" stroke="var(--p-amber)" stroke-width="0.5"/>
+    <text x="85" y="380" text-anchor="middle" font-size="11" fill="var(--t-amber)" font-family="var(--font-sans,sans-serif)" font-weight="500">PostgreSQL</text>
+    <text x="85" y="396" text-anchor="middle" font-size="10" fill="var(--p-amber)" font-family="var(--font-sans,sans-serif)">+ pgvector</text>
+    <rect x="148" y="364" width="90" height="40" rx="7" fill="var(--bg-amber)" stroke="var(--p-amber)" stroke-width="0.5"/>
+    <text x="193" y="380" text-anchor="middle" font-size="11" fill="var(--t-amber)" font-family="var(--font-sans,sans-serif)" font-weight="500">Redis</text>
+    <text x="193" y="396" text-anchor="middle" font-size="10" fill="var(--p-amber)" font-family="var(--font-sans,sans-serif)">cache + pubsub</text>
+    <rect x="256" y="364" width="90" height="40" rx="7" fill="var(--bg-amber)" stroke="var(--p-amber)" stroke-width="0.5"/>
+    <text x="301" y="380" text-anchor="middle" font-size="11" fill="var(--t-amber)" font-family="var(--font-sans,sans-serif)" font-weight="500">Prometheus</text>
+    <text x="301" y="396" text-anchor="middle" font-size="10" fill="var(--p-amber)" font-family="var(--font-sans,sans-serif)">+ Grafana</text>
+    <rect x="364" y="364" width="90" height="40" rx="7" fill="var(--bg-amber)" stroke="var(--p-amber)" stroke-width="0.5"/>
+    <text x="409" y="380" text-anchor="middle" font-size="11" fill="var(--t-amber)" font-family="var(--font-sans,sans-serif)" font-weight="500">Docker</text>
+    <text x="409" y="396" text-anchor="middle" font-size="10" fill="var(--p-amber)" font-family="var(--font-sans,sans-serif)">+ K8s Helm</text>
+    <rect x="460" y="364" width="90" height="40" rx="7" fill="var(--bg-amber)" stroke="var(--p-amber)" stroke-width="0.5"/>
+    <text x="505" y="380" text-anchor="middle" font-size="11" fill="var(--t-amber)" font-family="var(--font-sans,sans-serif)" font-weight="500">GitHub Actions</text>
+    <text x="505" y="396" text-anchor="middle" font-size="10" fill="var(--p-amber)" font-family="var(--font-sans,sans-serif)">CI/CD + IaC</text>
+    <!-- deploy targets -->
+    <rect x="40" y="420" width="558" height="46" rx="7" fill="var(--color-background-secondary)" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+    <text x="319" y="440" text-anchor="middle" font-size="11" fill="var(--color-text-secondary)" font-family="var(--font-sans,sans-serif)" font-weight="500">Deploy targets (free)</text>
+    <text x="319" y="458" text-anchor="middle" font-size="10" fill="var(--color-text-secondary)" font-family="var(--font-sans,sans-serif)">Railway · Render · Fly.io · HuggingFace Spaces · Supabase (DB) · Upstash (Redis)</text>
+  </svg>
+</div>
+
+<!-- MODEL ROUTER -->
+<div id="tab-models" class="section">
+  <div style="margin-bottom:16px"><div class="h2">Intelligent model router</div><p class="muted">Cost · latency · task-type aware routing — the brain of the gateway</p></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Routing decision engine</div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:6px">Task type</label>
+        <select id="task-type" onchange="updateRouting()" style="width:100%;font-size:13px">
+          <option value="chat">General chat / completion</option>
+          <option value="code">Code generation</option>
+          <option value="embed">Embeddings / RAG</option>
+          <option value="nlp">NLP classification</option>
+          <option value="vision">Vision / multimodal</option>
+          <option value="reasoning">Complex reasoning</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px">
+        <label style="font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:6px">Priority</label>
+        <select id="priority" onchange="updateRouting()" style="width:100%;font-size:13px">
+          <option value="balanced">Balanced (cost + speed)</option>
+          <option value="cost">Minimize cost</option>
+          <option value="speed">Minimize latency</option>
+          <option value="quality">Max quality</option>
+        </select>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><span>Max budget (tokens)</span><span id="budget-display">4,000</span></div>
+        <input type="range" min="512" max="16000" step="512" value="4000" id="budget-slider" oninput="updateRouting();document.getElementById('budget-display').textContent=parseInt(this.value).toLocaleString()" style="width:100%">
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;margin-top:8px">
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500">Recommended route</div>
+        <div id="route-result" style="font-size:14px;font-weight:500"></div>
+        <div id="route-reason" style="font-size:11px;color:var(--color-text-secondary);margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Model comparison</div>
+      <table class="table">
+        <thead><tr><th>Model</th><th>$/1K tok</th><th>P50 lat</th><th>Tasks</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-teal">GPT-4o</span></td><td>$0.005</td><td>800ms</td><td><span class="badge badge-gray">chat</span> <span class="badge badge-gray">code</span></td></tr>
+          <tr><td><span class="badge badge-purple">Claude 3.5 S</span></td><td>$0.003</td><td>650ms</td><td><span class="badge badge-gray">reason</span> <span class="badge badge-gray">code</span></td></tr>
+          <tr><td><span class="badge badge-amber">Gemini 1.5</span></td><td>$0.002</td><td>720ms</td><td><span class="badge badge-gray">vision</span> <span class="badge badge-gray">long</span></td></tr>
+          <tr><td><span class="badge badge-blue">Mistral 7B</span></td><td>$0.0002</td><td>210ms</td><td><span class="badge badge-gray">chat</span> <span class="badge badge-gray">NLP</span></td></tr>
+          <tr><td><span class="badge badge-gray">BAAI/bge</span></td><td>free</td><td>40ms</td><td><span class="badge badge-gray">embed</span></td></tr>
+          <tr><td><span class="badge badge-green">distilBERT</span></td><td>free</td><td>25ms</td><td><span class="badge badge-gray">classify</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Router code snippet</div>
+    <div class="code-block" id="router-code">async def route_request(task: str, budget: int, priority: str) -> str:
+    candidates = get_eligible_models(task)
+    if priority == "cost":
+        return min(candidates, key=lambda m: m.cost_per_1k)
+    elif priority == "speed":
+        return min(candidates, key=lambda m: m.p50_latency_ms)
+    elif priority == "quality":
+        return max(candidates, key=lambda m: m.quality_score)
+    # balanced: multi-objective score
+    return max(candidates, key=lambda m: 
+        0.4*m.quality_norm - 0.3*m.cost_norm - 0.3*m.lat_norm
+    )</div>
+  </div>
+</div>
+
+<!-- RATE LIMITER -->
+<div id="tab-ratelimit" class="section">
+  <div style="margin-bottom:16px"><div class="h2">Token-bucket rate limiter</div><p class="muted">Per-user, per-tier, per-model enforcement with Redis sliding window</p></div>
+  <div class="grid-3">
+    <div class="metric"><div class="metric-label">Free tier</div><div class="metric-value" style="color:var(--p-blue)">60</div><div class="metric-sub">req/min · 10K tok/day</div></div>
+    <div class="metric"><div class="metric-label">Pro tier</div><div class="metric-value" style="color:var(--p-teal)">600</div><div class="metric-sub">req/min · 200K tok/day</div></div>
+    <div class="metric"><div class="metric-label">Enterprise</div><div class="metric-value" style="color:var(--p-purple)">∞</div><div class="metric-sub">Custom SLA + burst</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Live bucket simulator</div>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px"><span>Requests fired</span><span id="req-count">0</span></div>
+        <div style="height:24px;background:var(--color-background-secondary);border-radius:99px;overflow:hidden;margin-bottom:8px">
+          <div id="bucket-bar" style="height:100%;border-radius:99px;background:var(--p-teal);transition:width .3s,background .3s;width:100%"></div>
+        </div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px" id="bucket-label">Bucket: 60 / 60 tokens remaining</div>
+        <div style="display:flex;gap:8px">
+          <button onclick="fireRequest()" style="flex:1">Fire request ↗</button>
+          <button onclick="refillBucket()">Refill</button>
+        </div>
+      </div>
+      <div id="rl-log" style="font-size:11px;font-family:var(--font-mono,monospace);color:var(--color-text-secondary);max-height:120px;overflow-y:auto"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Implementation pattern</div>
+      <div class="code-block">-- Redis Lua script (atomic)
+local key = "rl:" .. user_id
+local now = tonumber(redis.call('TIME')[1])
+local cap, rate = 60, 1  -- tokens/sec
+
+local tokens = tonumber(redis.call('GET', key) or cap)
+local last   = tonumber(redis.call('GET', key..':ts') or now)
+local refill = math.min(cap, tokens + (now-last)*rate)
+
+if refill >= 1 then
+  redis.call('SET', key, refill - 1)
+  redis.call('SET', key..':ts', now)
+  return 1  -- allowed
+end
+return 0  -- rate limited</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">HTTP response headers</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="tag" style="background:var(--bg-blue);color:var(--t-blue)">X-RateLimit-Limit: 60</span>
+      <span class="tag" style="background:var(--bg-teal);color:var(--t-teal)">X-RateLimit-Remaining: 47</span>
+      <span class="tag" style="background:var(--bg-amber);color:var(--t-amber)">X-RateLimit-Reset: 1715428800</span>
+      <span class="tag" style="background:var(--bg-red);color:var(--t-red)">Retry-After: 13</span>
+      <span class="tag" style="background:var(--bg-gray);color:var(--t-gray)">X-Cost-Tokens: 342</span>
+      <span class="tag" style="background:var(--bg-purple);color:var(--t-purple)">X-Model-Used: mistral-7b</span>
+    </div>
+  </div>
+</div>
+
+<!-- MONITORING -->
+<div id="tab-monitor" class="section">
+  <div style="margin-bottom:16px"><div class="h2">Observability stack</div><p class="muted">Prometheus + Grafana + OpenTelemetry — production-grade metrics</p></div>
+  <div class="grid-4">
+    <div class="metric"><div class="metric-label">Error rate (5xx)</div><div class="metric-value" style="color:var(--p-red)" id="err-val">0.3<span style="font-size:14px">%</span></div><div class="metric-sub metric-up">↓ SLA: &lt;1%</div></div>
+    <div class="metric"><div class="metric-label">P95 latency</div><div class="metric-value" style="color:var(--p-amber)" id="p95-val">810<span style="font-size:14px">ms</span></div><div class="metric-sub">Target: &lt;1000ms</div></div>
+    <div class="metric"><div class="metric-label">Tokens / day</div><div class="metric-value" style="color:var(--p-teal)">1.2<span style="font-size:14px">M</span></div><div class="metric-sub">~$1.40 cost saved</div></div>
+    <div class="metric"><div class="metric-label">Uptime (30d)</div><div class="metric-value" style="color:var(--p-green)">99.7<span style="font-size:14px">%</span></div><div class="metric-sub metric-up">3 nines ✓</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">Requests per minute — live sparkline</div>
+    <canvas id="spark-canvas" width="620" height="80" style="width:100%;display:block"></canvas>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Model error breakdown</div>
+      <div class="bar-wrap"><div class="bar-label"><span>OpenAI timeout</span><span>42%</span></div><div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--p-red)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Rate limit 429</span><span>31%</span></div><div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--p-amber)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Context overflow</span><span>16%</span></div><div class="bar-track"><div class="bar-fill" style="width:16%;background:var(--p-blue)"></div></div></div>
+      <div class="bar-wrap"><div class="bar-label"><span>Auth failures</span><span>11%</span></div><div class="bar-track"><div class="bar-fill" style="width:11%;background:var(--p-gray)"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Prometheus metrics exported</div>
+      <div class="code-block" style="font-size:10px;line-height:1.6">gateway_requests_total{model,status,tier}
+gateway_latency_histogram{model,route}
+gateway_tokens_used{model,user_id}
+gateway_cache_hits_total{cache_type}
+gateway_cost_usd{model,date}
+gateway_circuit_open{provider}
+gateway_rate_limited_total{user,tier}</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div id="tab-checklist" class="section">
+  <div style="margin-bottom:16px"><div class="h2">Production readiness checklist</div><p class="muted">What separates a portfolio project from a production system — build all of these</p></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span style="color:var(--p-green)">●</span> Core (must-have)</div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">JWT + API key auth</div><div style="font-size:11px;color:var(--color-text-secondary)">python-jose · scoped permissions · key rotation endpoint</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">Token-bucket rate limiter</div><div style="font-size:11px;color:var(--color-text-secondary)">Redis Lua script · per-user/tier · correct headers</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">Semantic + exact cache</div><div style="font-size:11px;color:var(--color-text-secondary)">pgvector cosine similarity · Redis exact · TTL eviction</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">Multi-provider routing</div><div style="font-size:11px;color:var(--color-text-secondary)">Fallback chain · cost/speed/quality objectives</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">Structured logging</div><div style="font-size:11px;color:var(--color-text-secondary)">JSON logs · request ID tracing · correlation headers</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">Docker + docker-compose</div><div style="font-size:11px;color:var(--color-text-secondary)">Multi-stage build · .env secrets · health checks</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-done">✓</div><div><div style="font-size:13px;font-weight:500">OpenAPI spec + docs</div><div style="font-size:11px;color:var(--color-text-secondary)">Auto-generated /docs · /redoc · versioned endpoints</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span style="color:var(--p-amber)">●</span> Advanced (stand out)</div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">Prometheus + Grafana</div><div style="font-size:11px;color:var(--color-text-secondary)">Custom dashboards · alerting rules · SLO tracking</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">Circuit breaker</div><div style="font-size:11px;color:var(--color-text-secondary)">tenacity · half-open state · provider health endpoint</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">Streaming SSE support</div><div style="font-size:11px;color:var(--color-text-secondary)">Server-Sent Events passthrough · partial caching</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">Cost analytics dashboard</div><div style="font-size:11px;color:var(--color-text-secondary)">Per-user/model spend · budget alerts · CSV export</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">Helm chart + K8s HPA</div><div style="font-size:11px;color:var(--color-text-secondary)">Autoscaling on RPM · pod disruption budget</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-adv">★</div><div><div style="font-size:13px;font-weight:500">GitHub Actions CI/CD</div><div style="font-size:11px;color:var(--color-text-secondary)">pytest → lint → docker build → deploy → smoke test</div></div></div>
+      <div class="checklist-item"><div class="check-icon check-todo">?</div><div><div style="font-size:13px;font-weight:500">PII detection middleware</div><div style="font-size:11px;color:var(--color-text-secondary)">presidio · redact before logging · GDPR flag</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESUME KIT -->
+<div id="tab-resume" class="section">
+  <div style="margin-bottom:16px"><div class="h2">Resume + interview kit</div><p class="muted">Exact wording and talking points for placements and off-campus applications</p></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">Resume bullet points (copy-paste)</div>
+    <div class="code-block">• Built a production-grade Universal AI API Gateway in Python/FastAPI proxying 5+ LLM providers 
+  (OpenAI, Anthropic, Gemini, Mistral, HuggingFace) with JWT auth, Redis token-bucket rate 
+  limiting, and pgvector semantic caching — reducing redundant API costs by ~65%.
+
+• Implemented intelligent model routing engine with cost/latency/quality multi-objective 
+  optimization; added circuit breaker + exponential backoff achieving 99.7% uptime.
+
+• Deployed full observability stack (Prometheus, Grafana) exporting 7 custom metrics; 
+  containerized with Docker, orchestrated via Kubernetes Helm charts with HPA autoscaling.
+
+• Designed OpenAPI-compliant REST interface supporting streaming SSE responses, 
+  multi-tenant API key scoping, and per-user cost metering across AI/ML/NLP workloads.</div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Interview talking points</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="padding:8px;background:var(--bg-purple);border-radius:var(--border-radius-md);color:var(--t-purple)"><strong>System design:</strong> "How does your cache work?" → describe vector similarity threshold, TTL, invalidation on prompt change</div>
+        <div style="padding:8px;background:var(--bg-teal);border-radius:var(--border-radius-md);color:var(--t-teal)"><strong>Backend:</strong> "Why async FastAPI?" → I/O-bound workload, 3x throughput vs sync Flask on wrk benchmark</div>
+        <div style="padding:8px;background:var(--bg-blue);border-radius:var(--border-radius-md);color:var(--t-blue)"><strong>DB:</strong> "Why pgvector over Pinecone?" → free self-hosted, ACID, joins with usage table</div>
+        <div style="padding:8px;background:var(--bg-amber);border-radius:var(--border-radius-md);color:var(--t-amber)"><strong>Rate limiting:</strong> "Token bucket vs sliding window?" → token bucket allows burst, sliding window is stricter</div>
+        <div style="padding:8px;background:var(--bg-coral);border-radius:var(--border-radius-md);color:var(--t-coral)"><strong>DevOps:</strong> "How do you handle provider outage?" → circuit breaker half-open state → fallback chain</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Free stack (zero cost to build)</div>
+      <table class="table">
+        <thead><tr><th>Component</th><th>Free option</th></tr></thead>
+        <tbody>
+          <tr><td>API backend</td><td>FastAPI + Uvicorn</td></tr>
+          <tr><td>Database</td><td>Supabase free (PostgreSQL)</td></tr>
+          <tr><td>Vector store</td><td>pgvector extension</td></tr>
+          <tr><td>Cache</td><td>Upstash Redis free tier</td></tr>
+          <tr><td>Monitoring</td><td>Grafana Cloud free</td></tr>
+          <tr><td>Deploy</td><td>Railway / Render / Fly.io</td></tr>
+          <tr><td>CI/CD</td><td>GitHub Actions</td></tr>
+          <tr><td>LLM (local)</td><td>Ollama + Mistral 7B</td></tr>
+          <tr><td>Embeddings</td><td>BAAI/bge via HF Inference</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">10 AI/ML/DL/NLP project extensions (same gateway, different showcase)</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-purple" style="margin-bottom:4px;display:inline-block">NLP</span><br>Sentiment analysis pipeline with BERT fine-tune + real-time API</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-teal" style="margin-bottom:4px;display:inline-block">RAG</span><br>Document Q&amp;A system: PDF → chunks → pgvector → LLM answer</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-blue" style="margin-bottom:4px;display:inline-block">DL</span><br>Image classifier API: ResNet/ViT fine-tune → served via gateway</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-amber" style="margin-bottom:4px;display:inline-block">AI Agent</span><br>LangChain / LlamaIndex agent with tool calling + memory</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-coral" style="margin-bottom:4px;display:inline-block">MLOps</span><br>Model drift detector: monitor embeddings, alert + retrain</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-green" style="margin-bottom:4px;display:inline-block">NLP</span><br>Multi-language NER API: spaCy + HuggingFace multilingual</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-pink" style="margin-bottom:4px;display:inline-block">Vision</span><br>OCR + table extraction pipeline for documents</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-gray" style="margin-bottom:4px;display:inline-block">Rec sys</span><br>Semantic search + embedding-based recommendation engine</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-blue" style="margin-bottom:4px;display:inline-block">Audio</span><br>Whisper transcription + summary API with speaker diarization</div>
+      <div style="font-size:12px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><span class="badge badge-teal" style="margin-bottom:4px;display:inline-block">FinML</span><br>Time-series anomaly detection with Isolation Forest + alerts</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TABS = ['overview','arch','models','ratelimit','monitor','checklist','resume'];
+function setTab(t) {
+  TABS.forEach(id => {
+    document.getElementById('tab-'+id).classList.toggle('active', id===t);
+  });
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', TABS[i]===t);
+  });
+  if(t==='monitor') initSparkline();
+}
+
+// Live log
+const METHODS = ['POST','POST','POST','GET','GET'];
+const PATHS = ['/v1/chat/completions','/v1/embeddings','/v1/completions','/v1/models','/v1/usage'];
+const MODELS = ['gpt-4o','claude-3-5-sonnet','mistral-7b','gemini-1.5','bge-large'];
+const STATUS = [200,200,200,200,200,200,200,429,500];
+const METHOD_COLORS = {POST:{bg:'var(--bg-teal)',c:'var(--t-teal)'},GET:{bg:'var(--bg-blue)',c:'var(--t-blue)'}};
+let logInterval;
+function addLog() {
+  const el = document.getElementById('live-log');
+  if(!el) return;
+  const m = METHODS[Math.floor(Math.random()*METHODS.length)];
+  const p = PATHS[Math.floor(Math.random()*PATHS.length)];
+  const st = STATUS[Math.floor(Math.random()*STATUS.length)];
+  const ms = Math.round(50 + Math.random()*900);
+  const stC = st===200?'var(--p-green)':st===429?'var(--p-amber)':'var(--p-red)';
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `<span class="log-method" style="background:${METHOD_COLORS[m].bg};color:${METHOD_COLORS[m].c}">${m}</span><span class="log-path">${p}</span><span style="color:${stC};font-size:11px;min-width:28px">${st}</span><span class="log-ms">${ms}ms</span>`;
+  el.insertBefore(row, el.firstChild);
+  while(el.children.length > 6) el.removeChild(el.lastChild);
+}
+setInterval(addLog, 1200);
+addLog(); addLog(); addLog();
+
+// Live metrics flicker
+setInterval(() => {
+  const rpm = document.getElementById('rpm-val');
+  if(rpm) rpm.textContent = Math.round(820 + Math.random()*60);
+  const lat = document.getElementById('lat-val');
+  if(lat) lat.innerHTML = Math.round(290 + Math.random()*50)+'<span style="font-size:14px">ms</span>';
+  const cache = document.getElementById('cache-val');
+  if(cache) cache.innerHTML = Math.round(63 + Math.random()*10)+'<span style="font-size:14px">%</span>';
+}, 2000);
+
+// Model router
+const ROUTING = {
+  chat:      {balanced:'Mistral 7B (local)', cost:'Mistral 7B', speed:'Mistral 7B', quality:'Claude 3.5 Sonnet', r:'Fast + cheap for conversational tasks'},
+  code:      {balanced:'GPT-4o', cost:'Mistral + codegen', speed:'GPT-4o Mini', quality:'GPT-4o', r:'Code requires strong reasoning and context length'},
+  embed:     {balanced:'BAAI/bge-large', cost:'BAAI/bge-small', speed:'BAAI/bge-small', quality:'text-embedding-3-large', r:'Open-source embeddings free and competitive'},
+  nlp:       {balanced:'distilBERT (HF)', cost:'distilBERT', speed:'distilBERT', quality:'DeBERTa-v3', r:'Fine-tuned classifiers beat LLMs at NLP tasks'},
+  vision:    {balanced:'Gemini 1.5 Pro', cost:'LLaVA local', speed:'Gemini Flash', quality:'GPT-4o Vision', r:'Multimodal needs vision-capable model'},
+  reasoning: {balanced:'Claude 3.5 Sonnet', cost:'Mistral 8x7B', speed:'GPT-4o Mini', quality:'Claude 3.5 Sonnet', r:'Extended thinking for complex chains-of-thought'},
+};
+function updateRouting() {
+  const task = document.getElementById('task-type').value;
+  const prio = document.getElementById('priority').value;
+  const r = ROUTING[task];
+  document.getElementById('route-result').textContent = '→ ' + r[prio];
+  document.getElementById('route-reason').textContent = r.r;
+}
+updateRouting();
+
+// Rate limiter sim
+let bucket = 60;
+function fireRequest() {
+  const log = document.getElementById('rl-log');
+  if(!log) return;
+  const ts = new Date().toLocaleTimeString();
+  if(bucket > 0) {
+    bucket--;
+    const pct = (bucket/60*100).toFixed(0);
+    document.getElementById('bucket-bar').style.width = pct+'%';
+    document.getElementById('bucket-bar').style.background = bucket>20?'var(--p-teal)':bucket>5?'var(--p-amber)':'var(--p-red)';
+    document.getElementById('bucket-label').textContent = `Bucket: ${bucket} / 60 tokens remaining`;
+    document.getElementById('req-count').textContent = 60-bucket;
+    log.innerHTML = `<div style="color:var(--p-green)">[${ts}] 200 OK — tokens left: ${bucket}</div>` + log.innerHTML;
+  } else {
+    log.innerHTML = `<div style="color:var(--p-red)">[${ts}] 429 TOO MANY REQUESTS — Retry-After: 13s</div>` + log.innerHTML;
+  }
+  if(log.children.length > 8) log.removeChild(log.lastChild);
+}
+function refillBucket() {
+  bucket = 60;
+  document.getElementById('bucket-bar').style.width='100%';
+  document.getElementById('bucket-bar').style.background='var(--p-teal)';
+  document.getElementById('bucket-label').textContent = 'Bucket: 60 / 60 tokens remaining';
+  document.getElementById('req-count').textContent = '0';
+}
+
+// Sparkline
+let sparkData = Array.from({length:40},()=>Math.round(600+Math.random()*500));
+let sparkInterval;
+function initSparkline() {
+  if(sparkInterval) return;
+  const canvas = document.getElementById('spark-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function draw() {
+    sparkData.push(Math.round(650+Math.random()*400));
+    if(sparkData.length>60) sparkData.shift();
+    canvas.width = canvas.offsetWidth * devicePixelRatio;
+    canvas.height = 80 * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+    const w = canvas.offsetWidth, h = 80;
+    const mn = Math.min(...sparkData)-50, mx = Math.max(...sparkData)+50;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = '#1D9E75';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    sparkData.forEach((v,i)=>{
+      const x = i/(sparkData.length-1)*w;
+      const y = h - (v-mn)/(mx-mn)*(h-10) - 5;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // area fill
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+    ctx.fillStyle = 'rgba(29,158,117,0.08)';
+    ctx.fill();
+  }
+  draw();
+  sparkInterval = setInterval(draw, 800);
+}
+</script>

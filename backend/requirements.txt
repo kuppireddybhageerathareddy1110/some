@@ -1,0 +1,15 @@
+django>=4.2
+djangorestframework
+django-cors-headers
+
+langchain
+langchain-community
+langchain-groq
+langchain-openai
+langgraph
+
+openai
+faiss-cpu
+pypdf
+python-dotenv
+pydantic-settings
