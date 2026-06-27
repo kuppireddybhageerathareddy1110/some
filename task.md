@@ -1,0 +1,13 @@
+- [ ] Initialize Next.js project (already done)
+- [ ] Create global styles (globals.css) – done
+- [ ] Implement TabNav component – done
+- [ ] Build page components: Home, Menu, Bakery, Billboard, Coupons, Bill, Analytics – in progress
+- [ ] Convert HTML sections to React components
+- [ ] Add React Context for cart state
+- [ ] Write unit tests for components
+- [ ] Write Playwright e2e tests
+- [ ] Add Dockerfile and docker-compose.yml
+- [ ] Write README, architecture diagram, .gitignore
+- [ ] Linting and Prettier configuration
+- [ ] Verify build and run locally
+- [ ] Push to repository
